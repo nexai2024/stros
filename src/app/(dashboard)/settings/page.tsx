@@ -1,0 +1,178 @@
+import { requireOwner } from "@/lib/auth";
+import { db } from "@/prisma/db";
+import { guestUrl } from "@/lib/guest-url";
+import {
+  loadDemoDataAction,
+  renameOrgAction,
+  updateWorkspaceSettingsAction,
+} from "./actions";
+
+const inputClass =
+  "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
+
+const ERRORS: Record<string, string> = {
+  phone: "Use a phone number with 7 to 20 digits, for example +1 555 123 4567.",
+  goal: "The monthly goal must be between 1 and 500.",
+  domain: "Enter a domain like wifi.yourbrand.com, without https:// or a path.",
+};
+
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string; demo?: string; error?: string }>;
+}) {
+  const { org } = await requireOwner();
+  const { saved, demo, error } = await searchParams;
+
+  const [propertyCount, firstProperty] = await Promise.all([
+    db.orm.public.Property.where({ organizationId: org.id }).aggregate((a) => ({
+      count: a.count(),
+    })),
+    db.orm.public.Property.where({ organizationId: org.id }).first(),
+  ]);
+
+  const examplePath = firstProperty ? `/w/${firstProperty.slug}` : "/w/your-property";
+  const baseUrl = guestUrl(org, examplePath).replace(examplePath, "");
+
+  return (
+    <div className="max-w-2xl">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-zinc-900">Settings</h1>
+        <p className="text-sm text-zinc-500 mt-0.5">
+          Alerts, goals, white-label domain and demo data. Owners only.
+        </p>
+      </div>
+
+      {saved && (
+        <p className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
+          Settings saved.
+        </p>
+      )}
+
+      {error && (
+        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {ERRORS[error] ?? "Check the values and try again."}
+        </p>
+      )}
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 mb-6">
+        <h2 className="font-semibold text-zinc-900 mb-1">Alerts and goal</h2>
+        <p className="text-sm text-zinc-500 mb-4">
+          Get a text when a repeat-stay request arrives. Set the monthly email
+          goal that shows on the dashboard.
+        </p>
+
+        <form action={updateWorkspaceSettingsAction} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-zinc-600 mb-1">
+              Alert phone (SMS)
+            </label>
+            <input
+              name="notifyPhone"
+              type="tel"
+              defaultValue={org.notifyPhone ?? ""}
+              placeholder="+1 555 123 4567"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-zinc-400">
+              Leave empty to turn SMS off. Texts are sent only when Twilio keys
+              are set.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-zinc-600 mb-1">
+              Monthly guest goal
+            </label>
+            <input
+              name="monthlyGuestGoal"
+              type="number"
+              min={1}
+              max={500}
+              defaultValue={org.monthlyGuestGoal}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-zinc-600 mb-1">
+              White-label guest domain
+            </label>
+            <input
+              name="customDomain"
+              type="text"
+              defaultValue={org.customDomain ?? ""}
+              placeholder="wifi.yourbrand.com"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-zinc-400">
+              All QR codes and emails then use this domain. Add a DNS CNAME
+              record that points the domain to the app host. Wait for DNS, then
+              test one guest page.
+            </p>
+            <p className="mt-1 text-xs text-zinc-500 break-all">
+              Guest pages use: <span className="text-zinc-700">{baseUrl}</span>
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
+          >
+            Save settings
+          </button>
+        </form>
+      </div>
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 mb-6">
+        <h2 className="font-semibold text-zinc-900 mb-3">Workspace</h2>
+        <form action={renameOrgAction} className="space-y-3">
+          <div>
+            <label className="block text-xs font-medium text-zinc-600 mb-1">
+              Workspace name
+            </label>
+            <input name="name" defaultValue={org.name} required className={inputClass} />
+          </div>
+          <div className="grid grid-cols-2 gap-3 text-xs text-zinc-500">
+            <p>
+              Plan: <span className="capitalize text-zinc-700">{org.plan}</span>
+            </p>
+            <p className="break-all">
+              Slug: <span className="text-zinc-700">{org.slug}</span>
+            </p>
+          </div>
+          <button
+            type="submit"
+            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
+          >
+            Save name
+          </button>
+        </form>
+      </div>
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5">
+        <h2 className="font-semibold text-zinc-900 mb-1">Demo data</h2>
+        <p className="text-sm text-zinc-500 mb-4">
+          Adds one sample property, its guest page, two guests, three turnover
+          tasks and one repeat request. Use it to try every screen.
+        </p>
+
+        {demo === "exists" && (
+          <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Demo data is for an empty workspace. You already have a property.
+          </p>
+        )}
+
+        <form action={loadDemoDataAction}>
+          <button
+            type="submit"
+            disabled={propertyCount.count > 0}
+            className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors disabled:opacity-50"
+          >
+            Load demo data
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,380 @@
+// use prisma-8
+//
+// Prisma 8 accepts ONE contract file per project, so this contract keeps the
+// core models and the module models in separate, clearly marked sections
+// instead of separate files. Module code lives in src/modules/<module-id>/.
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CORE — multi-tenancy, auth, canonical Property / Guest / Stay
+// ═══════════════════════════════════════════════════════════════════════════
+
+model Organization {
+  id          String   @id @onCreate(cuid(2))
+  name        String
+  slug        String   @unique
+  plan        String   @default("free") // free | starter | pro
+  modules     String[] // enabled module ids: ["wifi-capture", "guidebook", ...]
+
+  // Solopreneur growth + alerts.
+  notifyPhone       String?  // SMS alert number for new requests
+  customDomain      String?  // white-label guest domain, e.g. wifi.yourbrand.com
+  monthlyGuestGoal  Int      @default(30)
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  members     Member[]
+  properties  Property[]
+  guests      Guest[]
+  stays       Stay[]
+}
+
+model Member {
+  id             String       @id @onCreate(cuid(2))
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role           String       @default("owner") // owner | cohost | cleaner
+  createdAt      DateTime     @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@unique([organizationId, userId])
+}
+
+model User {
+  id            String    @id @onCreate(cuid(2))
+  email         String    @unique
+  name          String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+
+  members       Member[]
+  sessions      Session[]
+  accounts      Account[]
+}
+
+model Session {
+  id        String   @id @onCreate(cuid(2))
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Account {
+  id                    String    @id @onCreate(cuid(2))
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @onCreate(now())
+  updatedAt             temporal.UpdatedAt
+}
+
+model Verification {
+  id         String   @id @onCreate(cuid(2))
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+}
+
+model Property {
+  id              String       @id @onCreate(cuid(2))
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  name            String
+  slug            String       @unique // used in /w/[propertySlug]
+  address         String?
+  timezone        String       @default("America/New_York")
+  wifiSsid        String?
+  wifiPassword    String?
+  checkInTime     String       @default("15:00")
+  checkOutTime    String       @default("11:00")
+  directBookingUrl String?
+  icalUrl         String?      // Airbnb/VRBO iCal feed URL
+  lastIcalSync    DateTime?
+
+  // Nightly rate in cents, used for the guest lifetime-value estimate.
+  nightlyRate     Int?
+
+  // Market fit: repeat bookings are high in drive-to vacation markets and
+  // close to zero for urban / one-off travel. Used for onboarding guidance.
+  marketType      String       @default("drive_to") // drive_to | urban | other
+
+  // Wi-Fi capture setup coaching. Guests bypass the QR while the OTA message
+  // still contains the password, so these two steps are tracked per property.
+  setupQrPrintedAt       DateTime?
+  setupPasswordRemovedAt DateTime?
+
+  // A paused property keeps its data but its public guest pages return 404.
+  isActive               Boolean  @default(true)
+
+  createdAt       DateTime     @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  stays           Stay[]
+  wifiPages       WifiPage[]
+  wifiScans       WifiScan[]
+}
+
+model Guest {
+  id              String       @id @onCreate(cuid(2))
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  email           String?
+  phone           String?
+  firstName       String?
+  lastName        String?
+  source          String       @default("wifi") // wifi | ical | manual | direct | inquiry
+  otaMasked       Boolean      @default(false)  // true if email is OTA relay
+
+  // Solopreneur CRM: free-text notes on the guest.
+  notes              String?
+  // One-click unsubscribe (CAN-SPAM). Sequences skip opted-out guests.
+  unsubscribeToken   String?   @unique
+  optOutAt           DateTime?
+
+  createdAt       DateTime     @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  stays           Stay[]
+  consentLogs     ConsentLog[]
+  wifiScans       WifiScan[]
+
+  @@unique([organizationId, email])
+}
+
+model Stay {
+  id              String       @id @onCreate(cuid(2))
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  propertyId      String
+  property        Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  guestId         String?
+  guest           Guest?       @relation(fields: [guestId], references: [id])
+
+  checkIn         DateTime
+  checkOut        DateTime
+  channel         String       @default("direct") // airbnb | vrbo | direct | other
+  status          String       @default("confirmed") // confirmed | cancelled | completed
+  externalId      String?      // iCal UID or PMS reservation ID
+
+  createdAt       DateTime     @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model ConsentLog {
+  id          String   @id @onCreate(cuid(2))
+  guestId     String
+  guest       Guest    @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  channel     String   // email | sms
+  source      String   // module id that captured consent
+  ipAddress   String?
+  userAgent   String?
+  consentText String   // exact text shown at time of capture
+  createdAt   DateTime @default(now()) @onCreate(now())
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MODULE: wifi-capture — guest Wi-Fi page, scan tracking, rebooking loop
+// ═══════════════════════════════════════════════════════════════════════════
+
+model WifiPage {
+  id              String       @id @onCreate(cuid(2))
+  propertyId      String       @unique
+  property        Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  // Branding
+  logoUrl         String?
+  brandColor      String       @default("#3B82F6")
+  headlineText    String       @default("Welcome! Get the Wi-Fi Password")
+  bodyText        String       @default("Enter your info below to instantly reveal the password and get the best local recommendations.")
+  ctaText         String       @default("Reveal Password & Check In")
+  consentText     String       @default("I agree to receive occasional offers and updates from the host. You can unsubscribe anytime.")
+
+  // Rebooking CTA. inquiry_form needs no external booking site, so hosts
+  // without OwnerRez/Lodgify can close the loop on day one.
+  rebookingMode   String       @default("inquiry_form") // direct_link | inquiry_form
+  rebookingUrl    String?
+  rebookingLabel  String       @default("Book Again & Save 10%")
+
+  // Guest guidebook: local tips shown after the password reveal and on
+  // /w/[slug]/guide. Plain text, one tip per line.
+  localTips       String?
+
+  // The QR page is the only page a guest needs: check-in, house rules,
+  // TV/streaming and checkout info all live here.
+  checkInInfo     String?
+  houseRules      String?
+  tvInfo          String?
+  checkOutInfo    String?
+
+  // Review Shield: happy guests go to reviewUrl, unhappy ones to a private form.
+  reviewUrl       String?
+
+  // Return-guest offer. discountPercent is used in the CTA label and emails.
+  discountPercent Int      @default(10)
+
+  // Direct booking: deposit percent and a flag for the /w/[slug]/book page.
+  depositPercent  Int      @default(20)
+  directBookingEnabled Boolean @default(false)
+
+  // Sequence settings (days after checkout)
+  seqThankYouDays Int          @default(1)
+  seqRebook1Days  Int          @default(180)
+  seqRebook2Days  Int          @default(305)
+  seqReviewDays   Int          @default(3)
+  reviewRequestEnabled Boolean @default(true)
+
+  createdAt       DateTime     @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  sequences       WifiSequence[]
+}
+
+model WifiScan {
+  id           String    @id @onCreate(cuid(2))
+  propertyId   String
+  property     Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  guestId      String?
+  guest        Guest?    @relation(fields: [guestId], references: [id])
+  ipAddress    String?
+  userAgent    String?
+  converted    Boolean   @default(false)
+  createdAt    DateTime  @default(now()) @onCreate(now())
+}
+
+model WifiSequence {
+  id           String    @id @onCreate(cuid(2))
+  wifiPageId   String
+  wifiPage     WifiPage  @relation(fields: [wifiPageId], references: [id], onDelete: Cascade)
+  guestId      String
+  stayId       String?
+  step         String    // thank_you | rebook_1 | rebook_2
+  scheduledAt  DateTime
+  sentAt       DateTime?
+  status       String    @default("pending") // pending | sent | failed | skipped
+  createdAt    DateTime  @default(now()) @onCreate(now())
+}
+
+// Request Repeat Stay: the in-house inquiry page behind the rebooking CTA.
+// No direct booking site needed — the host gets the dates by email and sends
+// a Stripe invoice, Venmo or Zelle link.
+model RepeatInquiry {
+  id             String   @id @onCreate(cuid(2))
+  organizationId String
+  propertyId     String
+  guestId        String?
+  name           String
+  email          String
+  phone          String?
+  checkIn        DateTime?
+  checkOut       DateTime?
+  guests         Int      @default(2)
+  message        String?
+  status         String   @default("new") // new | contacted | booked | declined
+  notes          String?  // host notes: quoted price, follow-up date
+  lastContactedAt DateTime?
+  createdAt      DateTime @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+
+// Direct booking: a dated stay with a refundable deposit paid by Stripe.
+model Booking {
+  id             String   @id @onCreate(cuid(2))
+  organizationId String
+  propertyId     String
+  guestId        String?
+  name           String
+  email          String
+  phone          String?
+  checkIn        DateTime
+  checkOut       DateTime
+  guests         Int      @default(2)
+  totalAmount    Int      // cents
+  depositAmount  Int      // cents
+  status         String   @default("pending_deposit") // pending_deposit | confirmed | cancelled
+  stripeSessionId String?
+  createdAt      DateTime @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+
+// Review Shield: private feedback from guests who are not ready to review in public.
+model ReviewFeedback {
+  id             String   @id @onCreate(cuid(2))
+  organizationId String
+  propertyId     String
+  guestId        String?
+  rating         Int
+  message        String?
+  email          String?
+  createdAt      DateTime @default(now()) @onCreate(now())
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CORE — solopreneur workspace tools
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Turnover checklist: cleaning and restock tasks between stays.
+model Task {
+  id             String    @id @onCreate(cuid(2))
+  organizationId String
+  propertyId     String
+  title          String
+  notes          String?
+  dueDate        DateTime?
+  status         String    @default("open") // open | done
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+
+// Team invites let a solo host add a cohost or cleaner without sharing a login.
+model Invite {
+  id             String    @id @onCreate(cuid(2))
+  organizationId String
+  email          String
+  role           String    @default("cohost") // cohost | cleaner
+  token          String    @unique
+  invitedBy      String?
+  acceptedAt     DateTime?
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now()) @onCreate(now())
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CORE — outbound message log (single send point for every module)
+// ═══════════════════════════════════════════════════════════════════════════
+
+model OutboundMessage {
+  id             String    @id @onCreate(cuid(2))
+  organizationId String
+  guestId        String?
+  channel        String    // email | sms
+  to             String
+  subject        String?
+  body           String
+  sourceModule   String    // module that triggered this
+  status         String    @default("pending") // pending | sent | failed | bounced
+  externalId     String?   // Resend message id or Twilio SID
+  sentAt         DateTime?
+  createdAt      DateTime  @default(now()) @onCreate(now())
+}
