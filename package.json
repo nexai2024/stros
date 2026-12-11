@@ -48,6 +48,20 @@
     "typescript": "^5",
     "wrangler": "4.148.0"
   },
+  "overrides": {
+    "better-auth": {
+      "prisma": "$prisma"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    }
+  },
   "allowScripts": {
     "protobufjs@7.6.6": true,
     "workerd@1.20261006.1": true
