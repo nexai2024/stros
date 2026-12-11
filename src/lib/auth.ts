@@ -96,7 +96,9 @@ export const auth = betterAuth({
     },
   },
   // nextCookies must be the last plugin so Server Actions can set/clear cookies.
-  plugins: [dash(), nextCookies()],
+  plugins: [dash({
+      apiKey: process.env.BETTER_AUTH_API_KEY,
+    }), nextCookies()],
 });
 
 // ─── Session & Membership Helpers ────────────────────────────────────────────
