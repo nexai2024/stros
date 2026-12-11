@@ -1,6 +1,7 @@
 import { requireMembership } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import Link from "next/link";
+import { toggleDirectBookingAction } from "./[id]/actions";
 
 export default async function PropertiesPage() {
   const { org } = await requireMembership();
@@ -91,16 +92,16 @@ export default async function PropertiesPage() {
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-4 flex flex-wrap items-center gap-2">
                   <Link
                     href={`/properties/${p.id}`}
-                    className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Edit property
                   </Link>
                   <Link
                     href={`/wifi/${p.id}`}
-                    className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
                   >
                     QR code
                   </Link>
@@ -108,10 +109,38 @@ export default async function PropertiesPage() {
                     href={`${appUrl}/w/${p.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                    className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
                   >
                     Guest page ↗
                   </a>
+                  {p.directBookingEnabled && (
+                    <a
+                      href={`${appUrl}/book/${p.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                    >
+                      Booking page ↗
+                    </a>
+                  )}
+                  <form action={toggleDirectBookingAction} className="ml-auto">
+                    <input type="hidden" name="propertyId" value={p.id} />
+                    <input
+                      type="hidden"
+                      name="enabled"
+                      value={p.directBookingEnabled ? "false" : "true"}
+                    />
+                    <button
+                      type="submit"
+                      className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                        p.directBookingEnabled
+                          ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      Direct Booking: {p.directBookingEnabled ? "ON" : "OFF"}
+                    </button>
+                  </form>
                 </div>
               </div>
             );

@@ -24,6 +24,9 @@ function startOfTodayUtc() {
 
 export async function createBookingAction(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
+  const rawReturnBase = String(formData.get("returnBase") ?? "");
+  const returnBase =
+    rawReturnBase === `/book/${slug}` ? `/book/${slug}` : `/w/${slug}/book`;
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").toLowerCase().trim();
   const phone = String(formData.get("phone") ?? "").trim() || null;
@@ -39,7 +42,7 @@ export async function createBookingAction(formData: FormData) {
   const agreed = formData.get("agreed") === "on";
 
   const back = (code: string) =>
-    `/w/${slug}/book?error=${encodeURIComponent(code)}`;
+    `${returnBase}?error=${encodeURIComponent(code)}`;
 
   if (!name || !EMAIL_RE.test(email)) redirect(back("contact"));
   if (!checkIn || !checkOut) redirect(back("dates"));
@@ -61,7 +64,9 @@ export async function createBookingAction(formData: FormData) {
     db.orm.public.SeasonalRate.where({ propertyId: property.id }).all(),
   ]);
 
-  if (!wifiPage?.directBookingEnabled || !property.nightlyRate) {
+  const directEnabled =
+    property.directBookingEnabled || Boolean(wifiPage?.directBookingEnabled);
+  if (!directEnabled || !property.nightlyRate) {
     redirect(back("closed"));
   }
 
@@ -104,7 +109,7 @@ export async function createBookingAction(formData: FormData) {
     cleaningFee: property.cleaningFee,
     taxRatePercent: property.taxRatePercent,
     minNights: property.minNights,
-    depositPercent: wifiPage.depositPercent,
+    depositPercent: property.depositPercent || wifiPage?.depositPercent || 20,
     seasonalRates,
     promo,
   });
@@ -128,7 +133,7 @@ export async function createBookingAction(formData: FormData) {
   const bookingClash = bookingClashes.some((b) => b.status !== "cancelled");
   if (stayClash || bookingClash) {
     redirect(
-      `/w/${slug}/book?error=taken&checkIn=${encodeURIComponent(String(formData.get("checkIn") ?? ""))}&checkOut=${encodeURIComponent(String(formData.get("checkOut") ?? ""))}`
+      `${returnBase}?error=taken&checkIn=${encodeURIComponent(String(formData.get("checkIn") ?? ""))}&checkOut=${encodeURIComponent(String(formData.get("checkOut") ?? ""))}`
     );
   }
 
@@ -195,7 +200,7 @@ export async function createBookingAction(formData: FormData) {
   const org = await db.orm.public.Organization.where({
     id: property.organizationId,
   }).first();
-  const base = guestUrl(org ?? { customDomain: null }, `/w/${property.slug}/book`);
+  const base = guestUrl(org ?? { customDomain: null }, returnBase);
 
   let checkoutUrl: string | null = null;
   if (stripeConfigured()) {
@@ -222,6 +227,9 @@ export async function createBookingAction(formData: FormData) {
 
 export async function joinWaitlistAction(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
+  const rawReturnBase = String(formData.get("returnBase") ?? "");
+  const returnBase =
+    rawReturnBase === `/book/${slug}` ? `/book/${slug}` : `/w/${slug}/book`;
   const name = String(formData.get("name") ?? "").trim() || null;
   const email = String(formData.get("email") ?? "").toLowerCase().trim();
   const phone = String(formData.get("phone") ?? "").trim() || null;
@@ -229,11 +237,11 @@ export async function joinWaitlistAction(formData: FormData) {
   const checkOut = parseDay(formData.get("checkOut"));
 
   if (!EMAIL_RE.test(email) || !checkIn || !checkOut || checkOut <= checkIn) {
-    redirect(`/w/${slug}/book?error=dates`);
+    redirect(`${returnBase}?error=dates`);
   }
 
   const property = await db.orm.public.Property.where({ slug }).first();
-  if (!property) redirect(`/w/${slug}/book`);
+  if (!property) redirect(returnBase);
 
   await db.orm.public.WaitlistEntry.create({
     organizationId: property.organizationId,
@@ -246,5 +254,5 @@ export async function joinWaitlistAction(formData: FormData) {
     status: "waiting",
   });
 
-  redirect(`/w/${slug}/book?waitlisted=1`);
+  redirect(`${returnBase}?waitlisted=1`);
 }

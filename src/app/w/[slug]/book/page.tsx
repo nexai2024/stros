@@ -51,7 +51,9 @@ export default async function BookPage({
   }).first();
   if (!wifiPage) notFound();
 
-  const open = wifiPage.directBookingEnabled && Boolean(property.nightlyRate);
+  const open =
+    (property.directBookingEnabled || wifiPage.directBookingEnabled) &&
+    Boolean(property.nightlyRate);
   const minDate = new Date().toISOString().slice(0, 10);
   const depositPercent = Math.min(100, Math.max(1, wifiPage.depositPercent));
 

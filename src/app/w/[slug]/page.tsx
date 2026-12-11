@@ -125,7 +125,8 @@ export default async function WifiCapturePage({
           wifiPassword={property.wifiPassword ?? ""}
           hostEmail={host?.email ?? null}
           bookingEnabled={
-            wifiPage.directBookingEnabled && Boolean(property.nightlyRate)
+            (property.directBookingEnabled || wifiPage.directBookingEnabled) &&
+            Boolean(property.nightlyRate)
           }
           depositPercent={wifiPage.depositPercent}
         />

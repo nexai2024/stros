@@ -1697,6 +1697,44 @@
                   "kind": "scalar"
                 }
               },
+              "amenities": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bathrooms": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "bedrooms": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "bookingDescription": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "bookingHeadline": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "checkInTime": {
                 "nullable": false,
                 "type": {
@@ -1718,6 +1756,13 @@
                   "kind": "scalar"
                 }
               },
+              "coverImageUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1726,6 +1771,20 @@
                   "typeParams": {
                     "precision": 3
                   }
+                }
+              },
+              "depositPercent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "directBookingEnabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
                 }
               },
               "directBookingUrl": {
@@ -1770,6 +1829,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxGuests": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -1977,6 +2043,21 @@
                 "address": {
                   "column": "address"
                 },
+                "amenities": {
+                  "column": "amenities"
+                },
+                "bathrooms": {
+                  "column": "bathrooms"
+                },
+                "bedrooms": {
+                  "column": "bedrooms"
+                },
+                "bookingDescription": {
+                  "column": "bookingDescription"
+                },
+                "bookingHeadline": {
+                  "column": "bookingHeadline"
+                },
                 "checkInTime": {
                   "column": "checkInTime"
                 },
@@ -1986,8 +2067,17 @@
                 "cleaningFee": {
                   "column": "cleaningFee"
                 },
+                "coverImageUrl": {
+                  "column": "coverImageUrl"
+                },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "depositPercent": {
+                  "column": "depositPercent"
+                },
+                "directBookingEnabled": {
+                  "column": "directBookingEnabled"
                 },
                 "directBookingUrl": {
                   "column": "directBookingUrl"
@@ -2006,6 +2096,9 @@
                 },
                 "marketType": {
                   "column": "marketType"
+                },
+                "maxGuests": {
+                  "column": "maxGuests"
                 },
                 "minNights": {
                   "column": "minNights"
@@ -5428,8 +5521,55 @@
               ]
             },
             "Property": {
+              "checks": [
+                {
+                  "expression": "array_position(\"amenities\", NULL) IS NULL",
+                  "name": "Property_amenities_elem_not_null_8aca8596",
+                  "prefix": "Property_amenities_elem_not_null"
+                }
+              ],
               "columns": {
                 "address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "amenities": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": false
+                },
+                "bathrooms": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "bedrooms": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 2
+                  },
+                  "nullable": false
+                },
+                "bookingDescription": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "bookingHeadline": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -5461,6 +5601,11 @@
                   },
                   "nullable": false
                 },
+                "coverImageUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -5472,6 +5617,24 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "depositPercent": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 20
+                  },
+                  "nullable": false
+                },
+                "directBookingEnabled": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
                 },
                 "directBookingUrl": {
                   "codecId": "pg/text@1",
@@ -5511,6 +5674,15 @@
                   "default": {
                     "kind": "literal",
                     "value": "drive_to"
+                  },
+                  "nullable": false
+                },
+                "maxGuests": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 6
                   },
                   "nullable": false
                 },
@@ -7306,7 +7478,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2b1913d4dcb2500b62cdff0768da713bd3ddf912e5abe8db8f6fea2eda0309a5"
+    "storageHash": "4ff0a7011b6364a3bbed2309917cc079156a4d21735de1236e1bc79d6c76487a"
   },
   "execution": {
     "executionHash": "e6325b34820c16d29449683a92a0b7813fd4875f0e7e94d3f6cdf4dfea45dae8",

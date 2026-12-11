@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2b1913d4dcb2500b62cdff0768da713bd3ddf912e5abe8db8f6fea2eda0309a5'>;
+  StorageHashBase<'4ff0a7011b6364a3bbed2309917cc079156a4d21735de1236e1bc79d6c76487a'>;
 export type ExecutionHash =
   ExecutionHashBase<'e6325b34820c16d29449683a92a0b7813fd4875f0e7e94d3f6cdf4dfea45dae8'>;
 export type ProfileHash =
@@ -465,16 +465,25 @@ export namespace Models {
   };
   export type public_Property = {
     address: FieldOutputTypes['public']['Property']['address'];
+    amenities: FieldOutputTypes['public']['Property']['amenities'];
+    bathrooms: FieldOutputTypes['public']['Property']['bathrooms'];
+    bedrooms: FieldOutputTypes['public']['Property']['bedrooms'];
+    bookingDescription: FieldOutputTypes['public']['Property']['bookingDescription'];
+    bookingHeadline: FieldOutputTypes['public']['Property']['bookingHeadline'];
     checkInTime: FieldOutputTypes['public']['Property']['checkInTime'];
     checkOutTime: FieldOutputTypes['public']['Property']['checkOutTime'];
     cleaningFee: FieldOutputTypes['public']['Property']['cleaningFee'];
+    coverImageUrl: FieldOutputTypes['public']['Property']['coverImageUrl'];
     createdAt: FieldOutputTypes['public']['Property']['createdAt'];
+    depositPercent: FieldOutputTypes['public']['Property']['depositPercent'];
+    directBookingEnabled: FieldOutputTypes['public']['Property']['directBookingEnabled'];
     directBookingUrl: FieldOutputTypes['public']['Property']['directBookingUrl'];
     icalUrl: FieldOutputTypes['public']['Property']['icalUrl'];
     id: FieldOutputTypes['public']['Property']['id'];
     isActive: FieldOutputTypes['public']['Property']['isActive'];
     lastIcalSync: FieldOutputTypes['public']['Property']['lastIcalSync'];
     marketType: FieldOutputTypes['public']['Property']['marketType'];
+    maxGuests: FieldOutputTypes['public']['Property']['maxGuests'];
     minNights: FieldOutputTypes['public']['Property']['minNights'];
     name: FieldOutputTypes['public']['Property']['name'];
     nightlyRate: FieldOutputTypes['public']['Property']['nightlyRate'];
@@ -1793,6 +1802,48 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly amenities: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly bathrooms: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly bedrooms: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 2>;
+                  };
+                  readonly many: false;
+                };
+                readonly bookingDescription: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly bookingHeadline: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly checkInTime: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1823,12 +1874,38 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly coverImageUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly depositPercent: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 20>;
+                  };
+                  readonly many: false;
+                };
+                readonly directBookingEnabled: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly directBookingUrl: {
@@ -1873,6 +1950,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'drive_to'>;
+                  };
+                  readonly many: false;
+                };
+                readonly maxGuests: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 6>;
                   };
                   readonly many: false;
                 };
@@ -4571,6 +4658,27 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly amenities: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly bathrooms: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly bedrooms: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly bookingDescription: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly bookingHeadline: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly checkInTime: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4583,6 +4691,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly coverImageUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -4590,6 +4702,14 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly depositPercent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly directBookingEnabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly directBookingUrl: {
                 readonly nullable: true;
@@ -4618,6 +4738,10 @@ type ContractBase = Omit<
               readonly marketType: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly maxGuests: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly minNights: {
                 readonly nullable: false;
@@ -4753,16 +4877,25 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly address: { readonly column: 'address' };
+                readonly amenities: { readonly column: 'amenities' };
+                readonly bathrooms: { readonly column: 'bathrooms' };
+                readonly bedrooms: { readonly column: 'bedrooms' };
+                readonly bookingDescription: { readonly column: 'bookingDescription' };
+                readonly bookingHeadline: { readonly column: 'bookingHeadline' };
                 readonly checkInTime: { readonly column: 'checkInTime' };
                 readonly checkOutTime: { readonly column: 'checkOutTime' };
                 readonly cleaningFee: { readonly column: 'cleaningFee' };
+                readonly coverImageUrl: { readonly column: 'coverImageUrl' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly depositPercent: { readonly column: 'depositPercent' };
+                readonly directBookingEnabled: { readonly column: 'directBookingEnabled' };
                 readonly directBookingUrl: { readonly column: 'directBookingUrl' };
                 readonly icalUrl: { readonly column: 'icalUrl' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly lastIcalSync: { readonly column: 'lastIcalSync' };
                 readonly marketType: { readonly column: 'marketType' };
+                readonly maxGuests: { readonly column: 'maxGuests' };
                 readonly minNights: { readonly column: 'minNights' };
                 readonly name: { readonly column: 'name' };
                 readonly nightlyRate: { readonly column: 'nightlyRate' };

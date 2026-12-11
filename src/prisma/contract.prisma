@@ -137,6 +137,17 @@ model Property {
   setupQrPrintedAt       DateTime?
   setupPasswordRemovedAt DateTime?
 
+  // Direct booking storefront (per property, toggleable ON/OFF)
+  directBookingEnabled Boolean  @default(false)
+  depositPercent       Int      @default(20)
+  bookingHeadline      String?
+  bookingDescription   String?
+  coverImageUrl        String?
+  bedrooms             Int      @default(2)
+  bathrooms            Int      @default(1)
+  maxGuests            Int      @default(6)
+  amenities            String[] @default([])
+
   // A paused property keeps its data but its public guest pages return 404.
   isActive               Boolean  @default(true)
 

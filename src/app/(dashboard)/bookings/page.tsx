@@ -1,5 +1,7 @@
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
+import { toggleDirectBookingAction } from "@/app/(dashboard)/properties/[id]/actions";
+import Link from "next/link";
 import {
   cancelBookingAction,
   captureSecurityDepositAction,
@@ -75,6 +77,70 @@ export default async function BookingsPage() {
           </div>
         ))}
       </div>
+
+      {/* Per-Property Direct Booking Pages Quick Controls */}
+      {properties.length > 0 && (
+        <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          <h2 className="text-sm font-semibold text-slate-900 mb-3">
+            Direct Booking Pages by Property
+          </h2>
+          <div className="divide-y divide-slate-100">
+            {properties.map((p) => (
+              <div
+                key={p.id}
+                className="py-2.5 flex flex-wrap items-center justify-between gap-3 text-sm"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`h-2 w-2 rounded-full flex-none ${
+                      p.directBookingEnabled ? "bg-emerald-500" : "bg-slate-300"
+                    }`}
+                  />
+                  <Link
+                    href={`/properties/${p.id}`}
+                    className="font-semibold text-slate-900 hover:text-blue-600 truncate"
+                  >
+                    {p.name}
+                  </Link>
+                  <span className="text-xs font-mono text-slate-400">
+                    /book/{p.slug}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {p.directBookingEnabled && (
+                    <a
+                      href={`/book/${p.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                    >
+                      Open ↗
+                    </a>
+                  )}
+                  <form action={toggleDirectBookingAction}>
+                    <input type="hidden" name="propertyId" value={p.id} />
+                    <input
+                      type="hidden"
+                      name="enabled"
+                      value={p.directBookingEnabled ? "false" : "true"}
+                    />
+                    <button
+                      type="submit"
+                      className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                        p.directBookingEnabled
+                          ? "border border-slate-200 bg-white text-slate-700 hover:bg-red-50 hover:text-red-700"
+                          : "bg-emerald-600 text-white hover:bg-emerald-700"
+                      }`}
+                    >
+                      {p.directBookingEnabled ? "Turn OFF" : "Turn ON"}
+                    </button>
+                  </form>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {bookings.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-12 text-center">

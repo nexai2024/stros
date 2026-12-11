@@ -192,3 +192,100 @@ export async function togglePropertyActiveAction(formData: FormData) {
   revalidatePath(`/properties/${property.id}`);
   revalidatePath("/properties");
 }
+
+
+export async function toggleDirectBookingAction(formData: FormData) {
+  const { org } = await requireMembership();
+  const propertyId = clean(formData.get("propertyId"));
+
+  const property = await db.orm.public.Property.where({
+    id: propertyId,
+    organizationId: org.id,
+  }).first();
+  if (!property) return;
+
+  const enabled = formData.get("enabled") === "true";
+
+  await db.orm.public.Property.where({ id: property.id }).update({
+    directBookingEnabled: enabled,
+  });
+
+  // Keep WifiPage.directBookingEnabled in sync if it exists.
+  const wifiPage = await db.orm.public.WifiPage.where({
+    propertyId: property.id,
+  }).first();
+  if (wifiPage) {
+    await db.orm.public.WifiPage.where({ id: wifiPage.id }).update({
+      directBookingEnabled: enabled,
+    });
+  }
+
+  revalidatePath("/properties");
+  revalidatePath(`/properties/${property.id}`);
+  revalidatePath("/bookings");
+  revalidatePath(`/book/${property.slug}`);
+  revalidatePath(`/w/${property.slug}`);
+  revalidatePath(`/w/${property.slug}/book`);
+}
+
+export async function updateDirectBookingPageAction(formData: FormData) {
+  const { org } = await requireMembership();
+  const propertyId = clean(formData.get("propertyId"));
+
+  const property = await db.orm.public.Property.where({
+    id: propertyId,
+    organizationId: org.id,
+  }).first();
+  if (!property) return;
+
+  const coverImageUrl = clean(formData.get("coverImageUrl")) || null;
+  if (coverImageUrl && !validUrl(coverImageUrl)) return;
+
+  const bedroomsRaw = Number(clean(formData.get("bedrooms")));
+  const bathroomsRaw = Number(clean(formData.get("bathrooms")));
+  const maxGuestsRaw = Number(clean(formData.get("maxGuests")));
+  const depositRaw = Number(clean(formData.get("depositPercent")));
+
+  const amenities = [
+    ...new Set(
+      clean(formData.get("amenities"))
+        .split(",")
+        .map((a) => a.trim())
+        .filter(Boolean)
+    ),
+  ];
+
+  const depositPercent = Number.isFinite(depositRaw)
+    ? Math.max(5, Math.min(100, Math.round(depositRaw)))
+    : property.depositPercent;
+
+  await db.orm.public.Property.where({ id: property.id }).update({
+    bookingHeadline: clean(formData.get("bookingHeadline")) || null,
+    bookingDescription: clean(formData.get("bookingDescription")) || null,
+    coverImageUrl,
+    bedrooms: Number.isFinite(bedroomsRaw)
+      ? Math.max(0, Math.min(20, Math.round(bedroomsRaw)))
+      : property.bedrooms,
+    bathrooms: Number.isFinite(bathroomsRaw)
+      ? Math.max(1, Math.min(20, Math.round(bathroomsRaw)))
+      : property.bathrooms,
+    maxGuests: Number.isFinite(maxGuestsRaw)
+      ? Math.max(1, Math.min(30, Math.round(maxGuestsRaw)))
+      : property.maxGuests,
+    depositPercent,
+    amenities,
+  });
+
+  const wifiPage = await db.orm.public.WifiPage.where({
+    propertyId: property.id,
+  }).first();
+  if (wifiPage) {
+    await db.orm.public.WifiPage.where({ id: wifiPage.id }).update({
+      depositPercent,
+    });
+  }
+
+  revalidatePath(`/properties/${property.id}`);
+  revalidatePath(`/book/${property.slug}`);
+  revalidatePath(`/w/${property.slug}/book`);
+}

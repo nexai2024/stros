@@ -6,9 +6,12 @@ import {
   addSeasonalRateAction,
   deleteSeasonalRateAction,
   syncIcalAction,
+  toggleDirectBookingAction,
+  updateDirectBookingPageAction,
   updatePropertyAction,
   togglePropertyActiveAction,
 } from "./actions";
+import { CopyButton } from "@/components/copy-button";
 
 const inputClass =
   "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
@@ -40,6 +43,9 @@ export default async function PropertyDetailPage({
   ]);
 
   const wifiCaptureUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/w/${property.slug}`;
+  const bookingPageUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/book/${property.slug}`;
+  const directBookingOn =
+    property.directBookingEnabled || Boolean(wifiPage?.directBookingEnabled);
 
   return (
     <div className="max-w-3xl">
@@ -127,6 +133,196 @@ export default async function PropertyDetailPage({
           </div>
         </div>
       )}
+
+      {/* Direct Booking Page — Per-Property ON/OFF & Storefront Settings */}
+      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-base font-semibold text-slate-900">
+                Direct Booking Page
+              </h2>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  directBookingOn
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {directBookingOn ? "ON" : "OFF"}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Dedicated direct-booking storefront for {property.name} with live
+              availability, dynamic pricing, and Stripe deposit checkout.
+            </p>
+          </div>
+
+          <form action={toggleDirectBookingAction}>
+            <input type="hidden" name="propertyId" value={property.id} />
+            <input
+              type="hidden"
+              name="enabled"
+              value={directBookingOn ? "false" : "true"}
+            />
+            <button
+              type="submit"
+              className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+                directBookingOn
+                  ? "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-red-50 hover:border-red-200 hover:text-red-700"
+                  : "bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs"
+              }`}
+            >
+              {directBookingOn ? "Turn OFF booking page" : "Turn ON booking page"}
+            </button>
+          </form>
+        </div>
+
+        {directBookingOn && !property.nightlyRate && (
+          <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900">
+            Set a weekday nightly rate below so guests can book instantly on your
+            direct booking page.
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <a
+            href={`/book/${property.slug}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
+          >
+            Open Booking Page ↗
+          </a>
+          <CopyButton
+            text={bookingPageUrl}
+            label="Copy booking URL"
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          />
+          <span className="text-xs font-mono text-slate-500 break-all">
+            /book/{property.slug}
+          </span>
+        </div>
+
+        <form
+          action={updateDirectBookingPageAction}
+          className="mt-5 pt-5 border-t border-slate-100 space-y-3"
+        >
+          <input type="hidden" name="propertyId" value={property.id} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Storefront headline
+              </label>
+              <input
+                name="bookingHeadline"
+                defaultValue={property.bookingHeadline ?? ""}
+                placeholder={`Book ${property.name} Direct & Save`}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Cover photo URL
+              </label>
+              <input
+                name="coverImageUrl"
+                type="url"
+                defaultValue={property.coverImageUrl ?? ""}
+                placeholder="https://images.unsplash.com/..."
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Property description
+            </label>
+            <textarea
+              name="bookingDescription"
+              rows={3}
+              defaultValue={property.bookingDescription ?? ""}
+              placeholder="Describe the space, views, neighborhood, and why guests love staying here..."
+              className={inputClass}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Bedrooms
+              </label>
+              <input
+                name="bedrooms"
+                type="number"
+                min={0}
+                max={20}
+                defaultValue={property.bedrooms}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Bathrooms
+              </label>
+              <input
+                name="bathrooms"
+                type="number"
+                min={1}
+                max={20}
+                defaultValue={property.bathrooms}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Max guests
+              </label>
+              <input
+                name="maxGuests"
+                type="number"
+                min={1}
+                max={30}
+                defaultValue={property.maxGuests}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Deposit (%)
+              </label>
+              <input
+                name="depositPercent"
+                type="number"
+                min={5}
+                max={100}
+                defaultValue={property.depositPercent}
+                className={inputClass}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Amenities (comma-separated)
+            </label>
+            <input
+              name="amenities"
+              defaultValue={property.amenities.join(", ")}
+              placeholder="Fast Wi-Fi, Hot Tub, Fire Pit, Lake Access, EV Charger"
+              className={inputClass}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+          >
+            Save booking page details
+          </button>
+        </form>
+      </div>
 
       {/* Edit property */}
       <div className="rounded-2xl border border-zinc-200 bg-white p-5 mb-6">

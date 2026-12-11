@@ -13,6 +13,7 @@ const PUBLIC_PREFIXES = [
   "/api/ical",
   "/api/stripe/webhook",
   "/w/",
+  "/book/",
   "/u/",
   "/join/",
 ];
