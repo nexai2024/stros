@@ -138,7 +138,7 @@ export default async function GuestDetailPage({
               </label>
               <input
                 name="tags"
-                defaultValue={guest.tags.join(", ")}
+                defaultValue={(guest.tags ?? []).join(", ")}
                 placeholder="VIP, Has Dog, Ski Group"
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />

@@ -238,13 +238,13 @@ export default async function PropertyDirectBookingPage({
               </p>
             </div>
 
-            {property.amenities.length > 0 && (
+            {(property.amenities ?? []).length > 0 && (
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
                 <h2 className="text-base font-semibold text-slate-900 mb-3">
                   Amenities &amp; Highlights
                 </h2>
                 <div className="flex flex-wrap gap-2">
-                  {property.amenities.map((a) => (
+                  {(property.amenities ?? []).map((a) => (
                     <span
                       key={a}
                       className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700"

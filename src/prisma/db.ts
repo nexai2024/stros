@@ -27,11 +27,20 @@ function createDb() {
 // typing.
 type DbClient = ReturnType<typeof createDb>;
 
-// Singleton — prevents multiple connections during Next.js hot reload in dev
-const globalForDb = globalThis as unknown as { _db: DbClient | undefined };
+// Singleton — prevents multiple connections during Next.js hot reload in dev,
+// while automatically refreshing if contract.json was re-emitted.
+const currentHash = contractJson.storage?.storageHash ?? "";
+const globalForDb = globalThis as unknown as {
+  _db: DbClient | undefined;
+  _dbHash: string | undefined;
+};
 
-export const db: DbClient = globalForDb._db ?? createDb();
+export const db: DbClient =
+  globalForDb._db && globalForDb._dbHash === currentHash
+    ? globalForDb._db
+    : createDb();
 
 if (process.env.NODE_ENV !== "production") {
   globalForDb._db = db;
+  globalForDb._dbHash = currentHash;
 }

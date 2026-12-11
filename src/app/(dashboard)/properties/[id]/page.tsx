@@ -309,7 +309,7 @@ export default async function PropertyDetailPage({
             </label>
             <input
               name="amenities"
-              defaultValue={property.amenities.join(", ")}
+              defaultValue={(property.amenities ?? []).join(", ")}
               placeholder="Fast Wi-Fi, Hot Tub, Fire Pit, Lake Access, EV Charger"
               className={inputClass}
             />
