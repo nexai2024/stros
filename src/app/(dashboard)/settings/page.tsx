@@ -3,7 +3,9 @@ import { db } from "@/prisma/db";
 import { guestUrl } from "@/lib/guest-url";
 import {
   loadDemoDataAction,
+  openBillingPortalAction,
   renameOrgAction,
+  startSubscriptionAction,
   updateWorkspaceSettingsAction,
 } from "./actions";
 
@@ -148,6 +150,54 @@ export default async function SettingsPage({
             Save name
           </button>
         </form>
+      </div>
+
+      {/* Self-Serve Subscription Billing */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 mb-6 shadow-xs">
+        <div className="flex items-center justify-between gap-4 mb-2">
+          <h2 className="font-semibold text-slate-900">Subscription &amp; Billing</h2>
+          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 capitalize">
+            {org.plan} plan
+            {org.subscriptionStatus ? ` · ${org.subscriptionStatus}` : ""}
+          </span>
+        </div>
+        <p className="text-sm text-slate-500 mb-4">
+          Starter is $19/mo for up to 3 properties (+$9/extra property). Pro is
+          $49/mo with unlimited properties, SMS broadcasts, and webhooks.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          {org.stripeCustomerId ? (
+            <form action={openBillingPortalAction}>
+              <button
+                type="submit"
+                className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+              >
+                Manage Billing Portal
+              </button>
+            </form>
+          ) : (
+            <>
+              <form action={startSubscriptionAction}>
+                <input type="hidden" name="plan" value="starter" />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                >
+                  Upgrade to Starter ($19/mo)
+                </button>
+              </form>
+              <form action={startSubscriptionAction}>
+                <input type="hidden" name="plan" value="pro" />
+                <button
+                  type="submit"
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Upgrade to Pro ($49/mo)
+                </button>
+              </form>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="rounded-2xl border border-zinc-200 bg-white p-5">

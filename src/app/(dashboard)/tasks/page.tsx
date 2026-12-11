@@ -5,6 +5,7 @@ import {
   createTaskAction,
   deleteTaskAction,
   resetTurnoverAction,
+  submitCleanerReportAction,
   toggleTaskAction,
 } from "./actions";
 
@@ -151,10 +152,53 @@ export default async function TasksPage() {
                             {task.notes && (
                               <p className="text-xs text-zinc-500 mt-0.5">{task.notes}</p>
                             )}
-                            <p className="text-xs text-zinc-400 mt-0.5">
+                            <p className="text-xs text-slate-400 mt-0.5">
                               {task.dueDate ? `Due ${formatDay(task.dueDate)}` : "No due date"}
                               {task.completedAt ? ` · Done ${formatDay(task.completedAt)}` : ""}
                             </p>
+
+                            {task.issueFlagged && task.issueNotes && (
+                              <p className="mt-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-800">
+                                Issue reported: {task.issueNotes}
+                              </p>
+                            )}
+
+                            {task.photoUrl && (
+                              <a
+                                href={task.photoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-1 inline-block text-xs font-semibold text-blue-600 hover:underline"
+                              >
+                                View cleaner proof photo →
+                              </a>
+                            )}
+
+                            <form
+                              action={submitCleanerReportAction}
+                              className="mt-2 flex flex-wrap items-center gap-2"
+                            >
+                              <input type="hidden" name="taskId" value={task.id} />
+                              <input
+                                name="photoUrl"
+                                type="url"
+                                defaultValue={task.photoUrl ?? ""}
+                                placeholder="Proof photo URL..."
+                                className="rounded-lg border border-slate-200 px-2 py-1 text-xs w-40"
+                              />
+                              <input
+                                name="issueNotes"
+                                defaultValue={task.issueNotes ?? ""}
+                                placeholder="Flag maintenance / restock issue..."
+                                className="rounded-lg border border-slate-200 px-2 py-1 text-xs flex-1 min-w-[160px]"
+                              />
+                              <button
+                                type="submit"
+                                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                              >
+                                Save report
+                              </button>
+                            </form>
                           </div>
 
                           <form action={deleteTaskAction}>

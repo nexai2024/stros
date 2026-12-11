@@ -42,13 +42,32 @@ export default async function DashboardPage() {
     ? await db.orm.public.WifiScan.where((s) => s.propertyId.in(propertyIds)).all()
     : [];
 
-  const [guests, inquiries, stayTotals] = await Promise.all([
-    db.orm.public.Guest.where({ organizationId: org.id }).all(),
-    db.orm.public.RepeatInquiry.where({ organizationId: org.id }).all(),
-    db.orm.public.Stay.where({ organizationId: org.id }).aggregate((a) => ({
-      count: a.count(),
-    })),
-  ]);
+  const [guests, inquiries, stayTotals, bookings, upsellOrders, openFeedback] =
+    await Promise.all([
+      db.orm.public.Guest.where({ organizationId: org.id }).all(),
+      db.orm.public.RepeatInquiry.where({ organizationId: org.id }).all(),
+      db.orm.public.Stay.where({ organizationId: org.id }).aggregate((a) => ({
+        count: a.count(),
+      })),
+      db.orm.public.Booking.where({
+        organizationId: org.id,
+        status: "confirmed",
+      }).all(),
+      db.orm.public.UpsellOrder.where({
+        organizationId: org.id,
+        status: "paid",
+      }).all(),
+      db.orm.public.ReviewFeedback.where({
+        organizationId: org.id,
+        status: "open",
+      }).all(),
+    ]);
+
+  const directBookingRevenue = bookings.reduce((s, b) => s + b.totalAmount, 0);
+  const upsellRevenue = upsellOrders.reduce((s, u) => s + u.amount, 0);
+  const totalDirectRevenue = directBookingRevenue + upsellRevenue;
+  const estimatedOtaSaved = Math.round(directBookingRevenue * 0.15);
+  const groupGuestsCaptured = guests.filter((g) => Boolean(g.stayGroupId)).length;
 
   const hasInquiryCta =
     wifiPages.length > 0 &&
@@ -140,26 +159,119 @@ export default async function DashboardPage() {
     properties.find((p) => p.id === bestPropertyId)?.name ?? null;
 
   const stats = [
-    { label: "Properties", value: properties.length, href: "/properties" },
-    { label: "Guests Captured", value: guests.length, href: "/guests" },
-    { label: "Repeat Requests", value: inquiries.length, href: "/inquiries" },
-    { label: "Open Requests", value: newInquiryCount, href: "/inquiries" },
+    {
+      label: "Properties",
+      value: properties.length,
+      href: "/properties",
+      accent: "text-slate-900",
+    },
+    {
+      label: "Guests Captured",
+      value: guests.length,
+      href: "/guests",
+      accent: "text-blue-600",
+    },
+    {
+      label: "Repeat Requests",
+      value: inquiries.length,
+      href: "/inquiries",
+      accent: "text-slate-900",
+    },
+    {
+      label: "Open Requests",
+      value: newInquiryCount,
+      href: "/inquiries",
+      accent: newInquiryCount > 0 ? "text-amber-600" : "text-slate-900",
+    },
   ];
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-zinc-900 mb-1">Dashboard</h1>
-      <p className="text-sm text-zinc-500 mb-8">{org.name}</p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            Dashboard
+          </h1>
+          <p className="text-sm text-slate-500 mt-1">{org.name}</p>
+        </div>
+        <Link
+          href="/properties/new"
+          className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 transition-colors"
+        >
+          + Add Property
+        </Link>
+      </div>
+
+      {openFeedback.length > 0 && (
+        <Link
+          href="/feedback"
+          className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-sm text-amber-950 hover:bg-amber-100/70 transition-colors"
+        >
+          <span>
+            <strong>
+              {openFeedback.length} open private guest feedback{" "}
+              {openFeedback.length === 1 ? "item" : "items"}
+            </strong>{" "}
+            from Review Shield waiting for follow-up.
+          </span>
+          <span className="font-semibold text-amber-800 whitespace-nowrap">
+            Review now →
+          </span>
+        </Link>
+      )}
+
+      {/* ROI & Direct Fee Savings */}
+      <div className="mb-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="rounded-2xl border border-blue-200/80 bg-gradient-to-br from-blue-600 to-indigo-600 p-5 text-white shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wider text-blue-100">
+            Estimated OTA Fees Saved (15%)
+          </p>
+          <p className="mt-2 text-3xl font-bold tracking-tight">
+            ${Math.round(estimatedOtaSaved / 100).toLocaleString()}
+          </p>
+          <p className="mt-1 text-xs text-blue-100">
+            From {bookings.length} confirmed direct{" "}
+            {bookings.length === 1 ? "booking" : "bookings"}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Direct Revenue + Upsells
+          </p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
+            ${Math.round(totalDirectRevenue / 100).toLocaleString()}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Includes ${Math.round(upsellRevenue / 100).toLocaleString()} in
+            in-stay add-ons
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Group Guests Captured
+          </p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-emerald-600">
+            {groupGuestsCaptured}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Extra non-booker guests captured via Wi-Fi QR
+          </p>
+        </div>
+      </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {stats.map((s) => (
           <Link
             key={s.label}
             href={s.href}
-            className="rounded-2xl border border-zinc-200 bg-white p-6 hover:border-blue-200 transition-colors"
+            className="group rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xs hover:border-blue-300 hover:shadow-md hover:shadow-slate-900/5 transition-all"
           >
-            <p className="text-3xl font-bold text-zinc-900">{s.value}</p>
-            <p className="text-sm text-zinc-500 mt-1">{s.label}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {s.label}
+            </p>
+            <p className={`mt-2 text-3xl font-bold tracking-tight ${s.accent}`}>
+              {s.value}
+            </p>
           </Link>
         ))}
       </div>
@@ -192,48 +304,31 @@ export default async function DashboardPage() {
         hasInquiryCta={hasInquiryCta}
       />
 
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6">
-        <h2 className="font-semibold text-zinc-900 mb-4">Quick Actions</h2>
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/properties/new"
-            className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
-          >
-            + Add Property
-          </Link>
-          <Link
-            href="/wifi"
-            className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
-          >
-            📶 Wi-Fi Capture
-          </Link>
-          <Link
-            href="/calendar"
-            className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
-          >
-            📅 Occupancy
-          </Link>
-          <Link
-            href="/bookings"
-            className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
-          >
-            💳 Bookings
-          </Link>
-          <Link
-            href="/guests"
-            className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
-          >
-            👥 Guest List
-          </Link>
-          <Link
-            href="/inquiries"
-            className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
-          >
-            🏡 Repeat Requests
-          </Link>
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
+        <h2 className="text-base font-semibold text-slate-900 mb-4">
+          Quick Actions
+        </h2>
+        <div className="flex flex-wrap gap-2.5">
+          {[
+            { href: "/properties/new", label: "Add Property" },
+            { href: "/wifi", label: "Wi-Fi Capture" },
+            { href: "/calendar", label: "Occupancy Calendar" },
+            { href: "/bookings", label: "Direct Bookings" },
+            { href: "/guests", label: "Guest List" },
+            { href: "/inquiries", label: "Repeat Requests" },
+          ].map((action) => (
+            <Link
+              key={action.href}
+              href={action.href}
+              className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2 text-sm font-medium text-slate-700 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+            >
+              {action.label}
+            </Link>
+          ))}
         </div>
-        <p className="mt-4 text-xs text-zinc-400">
-          {stayTotals.count} stay{stayTotals.count === 1 ? "" : "s"} tracked from iCal.
+        <p className="mt-4 text-xs text-slate-500">
+          {stayTotals.count} stay{stayTotals.count === 1 ? "" : "s"} tracked
+          from iCal.
         </p>
       </div>
     </div>

@@ -2,10 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireOwner } from "@/lib/auth";
+import { appUrl, getCurrentUser, requireOwner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { uniqueSlug } from "@/lib/slugify";
 import { isValidDomain } from "@/lib/guest-url";
+import {
+  createBillingPortalSession,
+  createSubscriptionCheckout,
+  stripeConfigured,
+} from "@/lib/stripe";
 
 export async function updateWorkspaceSettingsAction(formData: FormData) {
   const { org } = await requireOwner();
@@ -172,4 +177,44 @@ export async function loadDemoDataAction() {
   revalidatePath("/tasks");
   revalidatePath("/inquiries");
   redirect("/dashboard");
+}
+
+
+export async function startSubscriptionAction(formData: FormData) {
+  const { org } = await requireOwner();
+  const user = await getCurrentUser();
+  const plan = String(formData.get("plan") ?? "starter") === "pro" ? "pro" : "starter";
+
+  if (!stripeConfigured() || !user?.email) {
+    redirect("/settings?error=billing_unconfigured");
+  }
+
+  const propAgg = await db.orm.public.Property.where({
+    organizationId: org.id,
+  }).aggregate((a) => ({ count: a.count() }));
+
+  const session = await createSubscriptionCheckout({
+    organizationId: org.id,
+    customerEmail: user.email,
+    propertyCount: propAgg.count,
+    plan,
+    successUrl: `${appUrl()}/settings?saved=1`,
+    cancelUrl: `${appUrl()}/settings`,
+  });
+
+  redirect(session.url);
+}
+
+export async function openBillingPortalAction() {
+  const { org } = await requireOwner();
+  if (!stripeConfigured() || !org.stripeCustomerId) {
+    redirect("/settings?error=billing_unconfigured");
+  }
+
+  const portal = await createBillingPortalSession({
+    customerId: org.stripeCustomerId,
+    returnUrl: `${appUrl()}/settings`,
+  });
+
+  redirect(portal.url);
 }

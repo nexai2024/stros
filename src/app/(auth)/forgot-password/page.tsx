@@ -1,31 +1,49 @@
+import Link from "next/link";
 import { forgotPasswordAction } from "./actions";
 
 export default async function ForgotPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sent?: string }>;
+  searchParams: Promise<{ sent?: string; expired?: string }>;
 }) {
-  const { sent } = await searchParams;
+  const { sent, expired } = await searchParams;
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-bold text-zinc-900">Forgot your password?</h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            Enter your email and we send a reset link.
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80 text-slate-900 flex flex-col items-center justify-center px-4 py-12">
+      <Link href="/" className="mb-8 flex items-center gap-2.5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm shadow-blue-600/20">
+          S
+        </span>
+        <span className="text-lg font-bold tracking-tight text-slate-900">
+          STR OS
+        </span>
+      </Link>
+
+      <div className="w-full max-w-sm rounded-3xl border border-slate-200/90 bg-white p-8 shadow-xl shadow-slate-900/5">
+        <div className="mb-6 text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Reset your password
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-500">
+            Enter your email and we will send a reset link.
           </p>
         </div>
 
-        {sent === "1" ? (
-          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+        {expired === "1" && (
+          <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-900">
+            That reset link has expired. Request a new one below.
+          </div>
+        )}
+
+        {sent === "1" && !expired ? (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm text-emerald-900 leading-relaxed">
             If that email has an account, a reset link is on the way. The link
             works for one hour.
           </div>
         ) : (
           <form action={forgotPasswordAction} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-zinc-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 Email
               </label>
               <input
@@ -33,25 +51,29 @@ export default async function ForgotPasswordPage({
                 type="email"
                 required
                 autoComplete="email"
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                placeholder="you@example.com"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
+              className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 transition-colors"
             >
               Send reset link
             </button>
           </form>
         )}
-
-        <p className="mt-6 text-center text-sm text-zinc-500">
-          <a href="/login" className="font-medium text-blue-600 hover:underline">
-            Back to sign in
-          </a>
-        </p>
       </div>
+
+      <p className="mt-6 text-center text-sm text-slate-600">
+        <Link
+          href="/login"
+          className="font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+        >
+          Back to sign in
+        </Link>
+      </p>
     </div>
   );
 }

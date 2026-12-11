@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { db } from "@/prisma/db";
 import { sendEmail } from "@/lib/messaging";
+import { sendSms } from "@/lib/sms";
+import { dispatchWebhookEvent } from "@/lib/webhooks";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -66,6 +68,27 @@ export async function submitReviewAction(formData: FormData) {
       sourceModule: "review-shield",
     });
   }
+
+  const org = await db.orm.public.Organization.where({
+    id: property.organizationId,
+  }).first();
+
+  if (org?.notifyPhone) {
+    await sendSms({
+      to: org.notifyPhone,
+      body: `Review Shield (${rating}/5) at ${property.name}: ${(message ?? "No comment").slice(0, 180)}`,
+      organizationId: property.organizationId,
+      sourceModule: "review-shield",
+    });
+  }
+
+  await dispatchWebhookEvent(property.organizationId, "review.private_feedback", {
+    propertyId: property.id,
+    propertyName: property.name,
+    rating: Math.round(rating),
+    message,
+    email,
+  });
 
   redirect(`/w/${slug}/review?thanks=private`);
 }

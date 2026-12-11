@@ -24,7 +24,16 @@ export default async function JoinPage({
       <Message
         title="Invite already used"
         body="This invite is already accepted. Sign in to open your workspace."
-      />
+      >
+        <div className="mt-6">
+          <Link
+            href="/login"
+            className="block w-full rounded-xl bg-blue-600 px-5 py-2.5 text-center text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition-colors"
+          >
+            Go to sign in
+          </Link>
+        </div>
+      </Message>
     );
   }
 
@@ -51,13 +60,13 @@ export default async function JoinPage({
         <div className="mt-6 space-y-3">
           <Link
             href={`/login?next=${next}`}
-            className="block w-full rounded-lg bg-blue-600 px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
+            className="block w-full rounded-xl bg-blue-600 px-5 py-2.5 text-center text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 transition-colors"
           >
             Sign in
           </Link>
           <Link
             href={`/register?next=${next}`}
-            className="block w-full rounded-lg border border-zinc-200 px-5 py-2.5 text-center text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
+            className="block w-full rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
           >
             Create an account
           </Link>
@@ -75,7 +84,7 @@ export default async function JoinPage({
         <input type="hidden" name="token" value={token} />
         <button
           type="submit"
-          className="w-full rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
+          className="w-full rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 transition-colors"
         >
           Accept invite
         </button>
@@ -94,11 +103,21 @@ function Message({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <h1 className="text-2xl font-bold text-zinc-900">{title}</h1>
-          <p className="mt-2 text-sm text-zinc-500 leading-relaxed">{body}</p>
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80 text-slate-900 flex flex-col items-center justify-center px-4 py-12">
+      <Link href="/" className="mb-8 flex items-center gap-2.5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm shadow-blue-600/20">
+          S
+        </span>
+        <span className="text-lg font-bold tracking-tight text-slate-900">
+          STR OS
+        </span>
+      </Link>
+      <div className="w-full max-w-sm rounded-3xl border border-slate-200/90 bg-white p-8 shadow-xl shadow-slate-900/5">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            {title}
+          </h1>
+          <p className="mt-2 text-sm text-slate-600 leading-relaxed">{body}</p>
         </div>
         {children}
       </div>

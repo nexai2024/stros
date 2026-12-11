@@ -185,6 +185,17 @@ export default async function GapsPage({
               </div>
 
               <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Channel
+                </label>
+                <select name="channel" defaultValue="email" className={inputClass}>
+                  <option value="email">Email</option>
+                  <option value="sms">SMS flash offer (Twilio)</option>
+                  <option value="both">Email + SMS</option>
+                </select>
+              </div>
+
+              <div>
                 <label className="block text-sm font-medium text-zinc-700 mb-1">
                   Subject
                 </label>

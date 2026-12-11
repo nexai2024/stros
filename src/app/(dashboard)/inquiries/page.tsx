@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   markInquiryBookedAction,
   markInquiryContactedAction,
+  sendQuickQuoteAction,
   updateInquiryStatusAction,
 } from "./actions";
 
@@ -242,7 +243,18 @@ export default async function InquiriesPage({
                         />
                       </form>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-3">
+                      <div className="mt-2 flex flex-wrap items-center gap-3">
+                        {i.status !== "booked" && i.checkIn && i.checkOut && (
+                          <form action={sendQuickQuoteAction}>
+                            <input type="hidden" name="inquiryId" value={i.id} />
+                            <button
+                              type="submit"
+                              className="rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
+                            >
+                              Send Quote &amp; Pay Link
+                            </button>
+                          </form>
+                        )}
                         {i.status !== "booked" && (
                           <>
                             <form action={markInquiryContactedAction}>
@@ -251,16 +263,16 @@ export default async function InquiriesPage({
                                 type="submit"
                                 className="text-xs font-medium text-blue-700 hover:underline"
                               >
-                                ✉ Mark contacted
+                                Mark contacted
                               </button>
                             </form>
                             <form action={markInquiryBookedAction}>
                               <input type="hidden" name="inquiryId" value={i.id} />
                               <button
                                 type="submit"
-                                className="text-xs font-medium text-green-700 hover:underline"
+                                className="text-xs font-medium text-emerald-700 hover:underline"
                               >
-                                ✓ Mark booked
+                                Mark booked
                               </button>
                             </form>
                           </>

@@ -2,6 +2,29 @@ import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
+interface GuideItem {
+  category?: string;
+  title: string;
+  details?: string;
+  mapsUrl?: string;
+  phone?: string;
+  imageUrl?: string;
+}
+
+function parseGuideItems(raw: string | null): GuideItem[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (i): i is GuideItem =>
+        Boolean(i) && typeof i === "object" && typeof i.title === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
 export default async function GuidePage({
   params,
 }: {
@@ -22,22 +45,18 @@ export default async function GuidePage({
     .map((line) => line.trim())
     .filter(Boolean);
 
-  const context = {
-    checkInTime: property.checkInTime,
-    checkOutTime: property.checkOutTime,
-    wifiSsid: property.wifiSsid,
-  };
+  const structuredItems = parseGuideItems(wifiPage.guideItemsJson);
 
   const sections = [
     {
       title: "Check-in",
       body: `${wifiPage.checkInInfo ?? ""}${
         wifiPage.checkInInfo ? "\n\n" : ""
-      }Check-in is from ${context.checkInTime}.`,
+      }Check-in is from ${property.checkInTime}.`,
     },
     {
       title: "Wi-Fi",
-      body: `${context.wifiSsid ? `Network: ${context.wifiSsid}.\n` : ""}Get the password on the Wi-Fi page. It takes 20 seconds.`,
+      body: `${property.wifiSsid ? `Network: ${property.wifiSsid}.\n` : ""}Get the password on the Wi-Fi page. It takes 20 seconds.`,
     },
     wifiPage.houseRules ? { title: "House rules", body: wifiPage.houseRules } : null,
     wifiPage.tvInfo ? { title: "TV & streaming", body: wifiPage.tvInfo } : null,
@@ -45,28 +64,22 @@ export default async function GuidePage({
       title: "Checkout",
       body: `${wifiPage.checkOutInfo ?? ""}${
         wifiPage.checkOutInfo ? "\n\n" : ""
-      }Checkout is by ${context.checkOutTime}.`,
+      }Checkout is by ${property.checkOutTime}.`,
     },
   ].filter((s): s is { title: string; body: string } => s !== null);
 
   return (
-    <div
-      className="min-h-screen flex flex-col items-center px-4 py-10"
-      style={{ fontFamily: "system-ui, sans-serif" }}
-    >
-      <div className="w-full max-w-sm">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80 text-slate-900 flex flex-col items-center px-4 py-10">
+      <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div
-            className="inline-flex h-14 w-14 items-center justify-center rounded-2xl text-2xl mb-4"
-            style={{ backgroundColor: `${wifiPage.brandColor}20` }}
-          >
-            🗺️
-          </div>
-          <h1 className="text-2xl font-bold text-zinc-900 mb-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            Guest Guidebook
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 mb-2">
             Your guide to {property.name}
           </h1>
-          <p className="text-sm text-zinc-500 leading-relaxed">
-            Check-in, house rules and our favorite local spots. Bookmark this
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Check-in, house rules, and our favorite local spots. Bookmark this
             page for your stay.
           </p>
         </div>
@@ -75,19 +88,78 @@ export default async function GuidePage({
           {sections.map((section) => (
             <section
               key={section.title}
-              className="rounded-2xl border border-zinc-200 bg-white p-5"
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
             >
-              <h2 className="text-sm font-semibold text-zinc-900 mb-2">
+              <h2 className="text-sm font-semibold text-slate-900 mb-2">
                 {section.title}
               </h2>
-              <p className="whitespace-pre-line text-sm text-zinc-600 leading-relaxed">
+              <p className="whitespace-pre-line text-sm text-slate-600 leading-relaxed">
                 {section.body}
               </p>
             </section>
           ))}
 
-          <section className="rounded-2xl border border-zinc-200 bg-white p-5">
-            <h2 className="text-sm font-semibold text-zinc-900 mb-2">
+          {/* Rich Structured Guidebook Cards */}
+          {structuredItems.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="text-sm font-semibold text-slate-900 px-1">
+                Featured Local Spots &amp; Instructions
+              </h2>
+              {structuredItems.map((item, idx) => (
+                <div
+                  key={`${item.title}-${idx}`}
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2"
+                >
+                  {item.imageUrl && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="w-full h-36 object-cover rounded-xl"
+                    />
+                  )}
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-slate-900">
+                      {item.title}
+                    </h3>
+                    {item.category && (
+                      <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+                        {item.category}
+                      </span>
+                    )}
+                  </div>
+                  {item.details && (
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {item.details}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
+                    {item.mapsUrl && (
+                      <a
+                        href={item.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        Open in Google Maps →
+                      </a>
+                    )}
+                    {item.phone && (
+                      <a
+                        href={`tel:${item.phone}`}
+                        className="text-slate-700 hover:underline"
+                      >
+                        Call {item.phone}
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h2 className="text-sm font-semibold text-slate-900 mb-2">
               Local tips
             </h2>
             {tips.length > 0 ? (
@@ -95,26 +167,25 @@ export default async function GuidePage({
                 {tips.map((tip, index) => (
                   <li
                     key={`${index}-${tip}`}
-                    className="text-sm text-zinc-600 leading-relaxed"
+                    className="text-sm text-slate-600 leading-relaxed"
                   >
                     • {tip}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-zinc-400">
-                Your host has not added local tips yet. Ask them for their
-                favorite spots.
+              <p className="text-sm text-slate-400">
+                Your host has not added local tips yet.
               </p>
             )}
           </section>
         </div>
 
-        <div className="mt-8 space-y-2 text-center text-xs text-zinc-400">
+        <div className="mt-8 space-y-2 text-center text-xs text-slate-500">
           <p>
             <Link
               href={`/w/${property.slug}`}
-              className="underline hover:text-zinc-600"
+              className="underline hover:text-slate-800"
             >
               Back to the Wi-Fi page
             </Link>
@@ -122,7 +193,7 @@ export default async function GuidePage({
           <p>
             <Link
               href={`/w/${property.slug}/repeat-stay`}
-              className="underline hover:text-zinc-600"
+              className="underline hover:text-slate-800"
             >
               Request a repeat stay
             </Link>

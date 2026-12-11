@@ -16,15 +16,15 @@ export default async function DashboardLayout({
     .all();
 
   return (
-    <div className="flex h-screen">
+    <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 text-slate-900">
       <Sidebar
         orgName={org.name}
         role={member.role}
         enabledModules={org.modules}
         properties={properties.map((p) => ({ id: p.id, name: p.name }))}
       />
-      <main className="flex-1 overflow-y-auto bg-zinc-50 p-6 md:p-8">
-        {children}
+      <main className="flex-1 min-w-0 overflow-y-auto px-4 py-6 sm:px-6 md:px-10 md:py-8">
+        <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>
   );

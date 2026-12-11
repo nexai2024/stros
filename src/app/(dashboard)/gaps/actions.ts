@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { sendEmail } from "@/lib/messaging";
+import { sendSms } from "@/lib/sms";
 import {
   ensureUnsubscribeToken,
   unsubscribeUrl,
@@ -40,6 +41,7 @@ export async function sendGapOfferAction(formData: FormData) {
   const gap = String(formData.get("gap") ?? "");
   const subject = String(formData.get("subject") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
+  const channel = String(formData.get("channel") ?? "email"); // email | sms | both
   const [startRaw, endRaw] = gap.split("|");
 
   const start = parseDay(startRaw ?? "");
@@ -53,11 +55,8 @@ export async function sendGapOfferAction(formData: FormData) {
     id: propertyId,
     organizationId: org.id,
   }).first();
-  if (!property) {
-    redirect("/gaps?error=missing");
-  }
+  if (!property) redirect("/gaps?error=missing");
 
-  // Guard against a gap that was booked after the page loaded.
   const [stays, bookings] = await Promise.all([
     db.orm.public.Stay.where({ propertyId: property.id, status: "confirmed" }).all(),
     db.orm.public.Booking.where({ propertyId: property.id }).all(),
@@ -78,44 +77,56 @@ export async function sendGapOfferAction(formData: FormData) {
   }
 
   const guests = await db.orm.public.Guest.where({ organizationId: org.id }).all();
-  const recipients = guests.filter((g) => g.email && !g.optOutAt).slice(0, 200);
+  const recipients = guests.filter((g) => !g.optOutAt).slice(0, 200);
 
   let sent = 0;
   let failed = 0;
+  const dateLabel = `${formatDay(start)} to ${formatDay(end)}`;
 
   for (const guest of recipients) {
-    if (!guest.email) continue;
-
-    const token = await ensureUnsubscribeToken(guest.id);
-    const optOut = token ? unsubscribeUrl(token) : "#";
     const firstName = guest.firstName ?? "there";
-    const dateLabel = `${formatDay(start)} to ${formatDay(end)}`;
 
-    const html = `
-      <div style="font-family:sans-serif;max-width:480px;margin:0 auto;color:#111">
-        <p>Hi ${escapeHtml(firstName)},</p>
-        <p><strong>${dateLabel}</strong> is open at <strong>${escapeHtml(property.name)}</strong>. Past guests get first pick.</p>
-        <div style="white-space:pre-wrap">${escapeHtml(message)}</div>
-        <p style="margin:24px 0">
-          <a href="${appBaseUrl()}/w/${property.slug}/repeat-stay?email=${encodeURIComponent(guest.email)}" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Request ${dateLabel}</a>
-        </p>
-        <p style="color:#888;font-size:12px;margin-top:32px">
-          You get this email because you stayed with us.
-          <a href="${optOut}" style="color:#888">Unsubscribe</a>.
-        </p>
-      </div>`;
+    if ((channel === "email" || channel === "both") && guest.email) {
+      const token = await ensureUnsubscribeToken(guest.id);
+      const optOut = token ? unsubscribeUrl(token) : "#";
+      const html = `
+        <div style="font-family:sans-serif;max-width:480px;margin:0 auto;color:#0f172a">
+          <p>Hi ${escapeHtml(firstName)},</p>
+          <p><strong>${dateLabel}</strong> is open at <strong>${escapeHtml(property.name)}</strong>. Past guests get first pick.</p>
+          <div style="white-space:pre-wrap">${escapeHtml(message)}</div>
+          <p style="margin:24px 0">
+            <a href="${appBaseUrl()}/w/${property.slug}/repeat-stay?email=${encodeURIComponent(guest.email)}" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Request ${dateLabel}</a>
+          </p>
+          <p style="color:#64748b;font-size:12px;margin-top:32px">
+            You get this email because you stayed with us.
+            <a href="${optOut}" style="color:#64748b">Unsubscribe</a>.
+          </p>
+        </div>`;
 
-    const result = await sendEmail({
-      to: guest.email,
-      subject,
-      html,
-      organizationId: org.id,
-      guestId: guest.id,
-      sourceModule: "gap-offer",
-      replyTo: process.env.RESEND_REPLY_TO,
-    });
+      const result = await sendEmail({
+        to: guest.email,
+        subject,
+        html,
+        organizationId: org.id,
+        guestId: guest.id,
+        sourceModule: "gap-offer",
+        replyTo: process.env.RESEND_REPLY_TO,
+      });
+      if (result.success) sent++;
+      else failed++;
+    }
 
-    result.success ? sent++ : failed++;
+    if ((channel === "sms" || channel === "both") && guest.phone) {
+      const smsRes = await sendSms({
+        to: guest.phone,
+        body: `${property.name}: ${dateLabel} just opened! ${message.slice(0, 160)} ${appBaseUrl()}/w/${property.slug}/book`,
+        organizationId: org.id,
+        guestId: guest.id,
+        sourceModule: "gap-offer-sms",
+      });
+      if (smsRes.success) sent++;
+      else failed++;
+    }
   }
 
   redirect(

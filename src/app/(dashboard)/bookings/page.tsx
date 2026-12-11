@@ -1,6 +1,13 @@
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
-import { cancelBookingAction, confirmBookingAction } from "./actions";
+import {
+  cancelBookingAction,
+  captureSecurityDepositAction,
+  confirmBookingAction,
+  releaseSecurityDepositAction,
+  sendBalanceLinkAction,
+  sendSecurityDepositLinkAction,
+} from "./actions";
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -107,38 +114,128 @@ export default async function BookingsPage() {
                     {new Date(b.checkOut).toLocaleDateString()}
                     <p className="text-xs text-zinc-400">{b.guests} guests</p>
                   </td>
-                  <td className="px-5 py-3 text-zinc-700 whitespace-nowrap">
-                    {money.format(b.totalAmount / 100)}
-                    <p className="text-xs text-zinc-400">
+                  <td className="px-5 py-3 text-slate-700 whitespace-nowrap">
+                    <p className="font-semibold text-slate-900">
+                      {money.format(b.totalAmount / 100)}
+                    </p>
+                    <p className="text-xs text-slate-500">
                       deposit {money.format(b.depositAmount / 100)}
                     </p>
+                    {b.balanceAmount > 0 && (
+                      <p className="text-xs mt-0.5">
+                        {b.balancePaidAt ? (
+                          <span className="text-emerald-700 font-medium">
+                            Balance paid
+                          </span>
+                        ) : (
+                          <span className="text-amber-700 font-medium">
+                            Balance due: {money.format(b.balanceAmount / 100)}
+                          </span>
+                        )}
+                      </p>
+                    )}
+                    {b.promoCode && (
+                      <p className="text-[11px] text-blue-700 font-medium mt-0.5">
+                        Promo: {b.promoCode}
+                      </p>
+                    )}
                   </td>
                   <td className="px-5 py-3">
-                    <span
-                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                        STATUS_STYLE[b.status] ?? "bg-zinc-100 text-zinc-600"
-                      }`}
-                    >
-                      {b.status.replace("_", " ")}
-                    </span>
-                    <div className="mt-2 flex gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+                          STATUS_STYLE[b.status] ?? "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {b.status.replace("_", " ")}
+                      </span>
+                      {b.checkInStatus !== "pending" && (
+                        <span className="inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 capitalize">
+                          {b.checkInStatus.replace("_", " ")}
+                        </span>
+                      )}
+                      {b.agreementSignedAt && (
+                        <span className="inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                          Signed
+                        </span>
+                      )}
+                    </div>
+
+                    {b.doorCode && (
+                      <p className="mt-1.5 text-xs text-slate-600">
+                        Door code:{" "}
+                        <span className="font-mono font-bold text-slate-900">
+                          {b.doorCode}
+                        </span>
+                      </p>
+                    )}
+
+                    <div className="mt-2 flex flex-wrap gap-2.5">
                       {b.status !== "confirmed" && (
                         <form action={confirmBookingAction}>
                           <input type="hidden" name="bookingId" value={b.id} />
                           <button
                             type="submit"
-                            className="text-xs font-medium text-green-700 hover:underline"
+                            className="text-xs font-semibold text-emerald-700 hover:underline"
                           >
                             ✓ Confirm
                           </button>
                         </form>
+                      )}
+                      {b.status === "confirmed" &&
+                        b.balanceAmount > 0 &&
+                        !b.balancePaidAt && (
+                          <form action={sendBalanceLinkAction}>
+                            <input type="hidden" name="bookingId" value={b.id} />
+                            <button
+                              type="submit"
+                              className="text-xs font-semibold text-blue-600 hover:underline"
+                            >
+                              Email balance link
+                            </button>
+                          </form>
+                        )}
+                      {b.status === "confirmed" &&
+                        b.securityDepositAmount > 0 &&
+                        b.securityDepositStatus === "none" && (
+                          <form action={sendSecurityDepositLinkAction}>
+                            <input type="hidden" name="bookingId" value={b.id} />
+                            <button
+                              type="submit"
+                              className="text-xs font-semibold text-indigo-600 hover:underline"
+                            >
+                              Request ${Math.round(b.securityDepositAmount / 100)} hold
+                            </button>
+                          </form>
+                        )}
+                      {b.securityDepositStatus === "authorized" && (
+                        <>
+                          <form action={releaseSecurityDepositAction}>
+                            <input type="hidden" name="bookingId" value={b.id} />
+                            <button
+                              type="submit"
+                              className="text-xs font-semibold text-emerald-700 hover:underline"
+                            >
+                              Release hold
+                            </button>
+                          </form>
+                          <form action={captureSecurityDepositAction}>
+                            <input type="hidden" name="bookingId" value={b.id} />
+                            <button
+                              type="submit"
+                              className="text-xs font-semibold text-red-600 hover:underline"
+                            >
+                              Capture hold
+                            </button>
+                          </form>
+                        </>
                       )}
                       {b.status !== "cancelled" && (
                         <form action={cancelBookingAction}>
                           <input type="hidden" name="bookingId" value={b.id} />
                           <button
                             type="submit"
-                            className="text-xs font-medium text-zinc-500 hover:underline"
+                            className="text-xs font-medium text-slate-500 hover:text-red-600 hover:underline"
                           >
                             Cancel
                           </button>

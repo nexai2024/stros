@@ -68,6 +68,42 @@ export async function updateWifiPageAction(formData: FormData) {
     seqRebook1Days: clampInt(formData.get("seqRebook1Days"), 180, 30, 365),
     seqRebook2Days: clampInt(formData.get("seqRebook2Days"), 305, 120, 730),
     seqReviewDays: clampInt(formData.get("seqReviewDays"), 3, 0, 60),
+    seqThankYouSubject: formData.has("seqThankYouSubject")
+      ? text(formData, "seqThankYouSubject")
+      : wifiPage.seqThankYouSubject,
+    seqThankYouBody: formData.has("seqThankYouBody")
+      ? text(formData, "seqThankYouBody")
+      : wifiPage.seqThankYouBody,
+    seqReviewSubject: formData.has("seqReviewSubject")
+      ? text(formData, "seqReviewSubject")
+      : wifiPage.seqReviewSubject,
+    seqReviewBody: formData.has("seqReviewBody")
+      ? text(formData, "seqReviewBody")
+      : wifiPage.seqReviewBody,
+    seqRebook1Subject: formData.has("seqRebook1Subject")
+      ? text(formData, "seqRebook1Subject")
+      : wifiPage.seqRebook1Subject,
+    seqRebook1Body: formData.has("seqRebook1Body")
+      ? text(formData, "seqRebook1Body")
+      : wifiPage.seqRebook1Body,
+    seqRebook2Subject: formData.has("seqRebook2Subject")
+      ? text(formData, "seqRebook2Subject")
+      : wifiPage.seqRebook2Subject,
+    seqRebook2Body: formData.has("seqRebook2Body")
+      ? text(formData, "seqRebook2Body")
+      : wifiPage.seqRebook2Body,
+    preArrivalEnabled: formData.has("preArrivalEnabled")
+      ? formData.get("preArrivalEnabled") === "on"
+      : wifiPage.preArrivalEnabled,
+    midStayPulseEnabled: formData.has("midStayPulseEnabled")
+      ? formData.get("midStayPulseEnabled") === "on"
+      : wifiPage.midStayPulseEnabled,
+    cardTemplate: formData.has("cardTemplate")
+      ? String(formData.get("cardTemplate") ?? "modern")
+      : wifiPage.cardTemplate,
+    guideItemsJson: formData.has("guideItemsJson")
+      ? text(formData, "guideItemsJson")
+      : wifiPage.guideItemsJson,
   });
 
   revalidatePath(`/wifi/${property.id}`);

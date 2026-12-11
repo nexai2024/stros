@@ -162,5 +162,18 @@ export async function submitRepeatStayAction(
     message,
   });
 
+  const { dispatchWebhookEvent } = await import("@/lib/webhooks");
+  await dispatchWebhookEvent(property.organizationId, "inquiry.created", {
+    propertyId: property.id,
+    propertyName: property.name,
+    name,
+    email,
+    phone,
+    checkIn,
+    checkOut,
+    guests,
+    message,
+  });
+
   return { success: true, datesTaken, alternatives };
 }

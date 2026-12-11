@@ -2,23 +2,14 @@ import { type NextRequest, NextResponse } from "next/server";
 import { db } from "@/prisma/db";
 import { sendEmail } from "@/lib/messaging";
 import { appUrl } from "@/modules/wifi-capture/repeat-stay";
-import {
-  ensureUnsubscribeToken,
-  unsubscribeUrl,
-} from "@/lib/guest-token";
-
-// Called by Vercel Cron or any cron-compatible runner on a daily schedule.
-// Vercel cron config lives in vercel.json.
+import { ensureUnsubscribeToken, unsubscribeUrl } from "@/lib/guest-token";
+import { plainTextToHtml, renderTemplate } from "@/lib/templates";
 
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
   if (!secret) {
-    return NextResponse.json(
-      { error: "CRON_SECRET is not set" },
-      { status: 503 }
-    );
+    return NextResponse.json({ error: "CRON_SECRET is not set" }, { status: 503 });
   }
-
   if (req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -33,49 +24,61 @@ export async function GET(req: NextRequest) {
   let skipped = 0;
 
   for (const seq of due) {
-    const wifiPage = await db.orm.public.WifiPage.where({
-      id: seq.wifiPageId,
-    }).first();
-    const guest = await db.orm.public.Guest.where({
-      id: seq.guestId,
-    }).first();
+    const wifiPage = await db.orm.public.WifiPage.where({ id: seq.wifiPageId }).first();
+    const guest = await db.orm.public.Guest.where({ id: seq.guestId }).first();
     const property = wifiPage
-      ? await db.orm.public.Property.where({
-          id: wifiPage.propertyId,
-        }).first()
+      ? await db.orm.public.Property.where({ id: wifiPage.propertyId }).first()
       : null;
 
-    // Opted-out guests, paused properties and missing addresses are skipped,
-    // not sent and not retried.
-    if (
-      !wifiPage ||
-      !guest ||
-      !property ||
-      !guest.email ||
-      guest.optOutAt ||
-      !property.isActive
-    ) {
-      await db.orm.public.WifiSequence.where({ id: seq.id }).update({
-        status: "skipped",
-      });
+    if (!wifiPage || !guest || !property || !guest.email || guest.optOutAt || !property.isActive) {
+      await db.orm.public.WifiSequence.where({ id: seq.id }).update({ status: "skipped" });
       skipped++;
       continue;
     }
 
     const token = await ensureUnsubscribeToken(guest.id);
     const optOutUrl = token ? unsubscribeUrl(token) : `${appUrl()}/u/none`;
+    const inquiryUrl = `${appUrl()}/w/${property.slug}/repeat-stay`;
+    const guideUrl = `${appUrl()}/w/${property.slug}/guide`;
+    const reviewUrl = `${appUrl()}/w/${property.slug}/review`;
+    const rebookLink =
+      wifiPage.rebookingMode === "direct_link" && wifiPage.rebookingUrl
+        ? wifiPage.rebookingUrl
+        : inquiryUrl;
 
-    const email = buildSequenceEmail(seq.step, {
-      guestName: guest.firstName ?? "Guest",
+    const templateCtx = {
+      firstName: guest.firstName,
       propertyName: property.name,
-      rebookingMode: wifiPage.rebookingMode,
-      rebookingUrl: wifiPage.rebookingUrl ?? null,
-      rebookingLabel: wifiPage.rebookingLabel,
-      brandColor: wifiPage.brandColor,
-      inquiryUrl: `${appUrl()}/w/${property.slug}/repeat-stay`,
-      guideUrl: `${appUrl()}/w/${property.slug}/guide`,
-      optOutUrl,
-    });
+      discountPercent: wifiPage.discountPercent,
+      rebookingLink: rebookLink,
+      reviewLink: reviewUrl,
+      guideLink: guideUrl,
+      checkInTime: property.checkInTime,
+      checkOutTime: property.checkOutTime,
+    };
+
+    const custom = getCustomTemplate(seq.step, wifiPage);
+    const email =
+      custom.subject && custom.body
+        ? {
+            subject: renderTemplate(custom.subject, templateCtx),
+            html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
+              ${plainTextToHtml(renderTemplate(custom.body, templateCtx))}
+              <p style="margin:24px 0"><a href="${rebookLink}" style="display:inline-block;background:${wifiPage.brandColor};color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">${wifiPage.rebookingLabel}</a></p>
+              ${footer(optOutUrl, property.name)}
+            </div>`,
+          }
+        : buildDefaultEmail(seq.step, {
+            guestName: guest.firstName ?? "Guest",
+            propertyName: property.name,
+            rebookLink,
+            rebookingLabel: wifiPage.rebookingLabel,
+            brandColor: wifiPage.brandColor,
+            reviewUrl,
+            guideUrl,
+            discountPercent: wifiPage.discountPercent,
+            optOutUrl,
+          });
 
     const result = await sendEmail({
       to: guest.email,
@@ -92,86 +95,92 @@ export async function GET(req: NextRequest) {
       sentAt: result.success ? new Date() : null,
     });
 
-    if (result.success) {
-      sent++;
-    } else {
-      failed++;
-    }
+    if (result.success) sent++;
+    else failed++;
   }
 
   return NextResponse.json({ processed: due.length, sent, failed, skipped });
 }
 
+function getCustomTemplate(
+  step: string,
+  page: {
+    seqThankYouSubject: string | null;
+    seqThankYouBody: string | null;
+    seqReviewSubject: string | null;
+    seqReviewBody: string | null;
+    seqRebook1Subject: string | null;
+    seqRebook1Body: string | null;
+    seqRebook2Subject: string | null;
+    seqRebook2Body: string | null;
+  }
+) {
+  switch (step) {
+    case "thank_you":
+      return { subject: page.seqThankYouSubject, body: page.seqThankYouBody };
+    case "review_request":
+      return { subject: page.seqReviewSubject, body: page.seqReviewBody };
+    case "rebook_1":
+      return { subject: page.seqRebook1Subject, body: page.seqRebook1Body };
+    case "rebook_2":
+      return { subject: page.seqRebook2Subject, body: page.seqRebook2Body };
+    default:
+      return { subject: null, body: null };
+  }
+}
+
 function footer(optOutUrl: string, propertyName: string) {
-  return `<p style="color:#888;font-size:12px;margin-top:32px">
-    You get this email because you connected to Wi-Fi at ${propertyName}.
-    <a href="${optOutUrl}" style="color:#888">Unsubscribe</a>.
+  return `<p style="color:#64748b;font-size:12px;margin-top:32px">
+    You received this email because you connected to Wi-Fi at ${propertyName}.
+    <a href="${optOutUrl}" style="color:#64748b">Unsubscribe</a>.
   </p>`;
 }
 
-function buildSequenceEmail(
+function buildDefaultEmail(
   step: string,
   ctx: {
     guestName: string;
     propertyName: string;
-    rebookingMode: string;
-    rebookingUrl: string | null;
+    rebookLink: string;
     rebookingLabel: string;
     brandColor: string;
-    inquiryUrl: string;
+    reviewUrl: string;
     guideUrl: string;
+    discountPercent: number;
     optOutUrl: string;
   }
 ) {
-  if (step === "thank_you") {
-    return {
-      subject: `Thanks for staying at ${ctx.propertyName}! 🏡`,
-      html: `
-        <div style="font-family:sans-serif;max-width:480px;margin:0 auto;color:#111">
-          <h2 style="color:${ctx.brandColor}">Thanks for your stay, ${ctx.guestName}!</h2>
-          <p>It was a pleasure hosting you at <strong>${ctx.propertyName}</strong>. We hope everything was 5-star.</p>
-          <p>If anything could have been better, just reply to this email — your feedback helps us improve.</p>
-          <p><a href="${ctx.guideUrl}" style="color:${ctx.brandColor}">Open the local guide</a> for places we love nearby.</p>
-          ${footer(ctx.optOutUrl, ctx.propertyName)}
-        </div>`,
-    };
-  }
-
   if (step === "review_request") {
     return {
-      subject: `A quick favor after your stay at ${ctx.propertyName}`,
-      html: `
-        <div style="font-family:sans-serif;max-width:480px;margin:0 auto;color:#111">
-          <h2 style="color:${ctx.brandColor}">One minute for a review, ${ctx.guestName}?</h2>
-          <p>Reviews help other families find <strong>${ctx.propertyName}</strong>. If you had a good stay, a short review means a lot.</p>
-          <p>Reply to this email if anything was not right. We fix problems fast.</p>
-          <p style="margin:24px 0">
-            <a href="${ctx.rebookingMode === "direct_link" && ctx.rebookingUrl ? ctx.rebookingUrl : ctx.inquiryUrl}" style="display:inline-block;background:${ctx.brandColor};color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Plan your next stay</a>
-          </p>
-          ${footer(ctx.optOutUrl, ctx.propertyName)}
-        </div>`,
+      subject: `How was your stay at ${ctx.propertyName}?`,
+      html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
+        <h2>Thanks for staying with us, ${ctx.guestName}!</h2>
+        <p>We would love to hear how your trip went at ${ctx.propertyName}.</p>
+        <p style="margin:24px 0"><a href="${ctx.reviewUrl}" style="display:inline-block;background:${ctx.brandColor};color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">Leave a quick review</a></p>
+        ${footer(ctx.optOutUrl, ctx.propertyName)}
+      </div>`,
     };
   }
 
-  // Never leave a dead-end CTA: always point to a page that takes dates.
-  const bookingCta =
-    ctx.rebookingMode === "direct_link" && ctx.rebookingUrl
-      ? `<a href="${ctx.rebookingUrl}" style="display:inline-block;background:${ctx.brandColor};color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">${ctx.rebookingLabel}</a>`
-      : `<a href="${ctx.inquiryUrl}" style="display:inline-block;background:${ctx.brandColor};color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">${ctx.rebookingLabel}</a>
-         <p style="font-size:14px;color:#555">Pick your dates on our return-guest page. We reply with a payment link — no booking fees.</p>`;
-
-  const isFirstRebook = step === "rebook_1";
-  return {
-    subject: isFirstRebook
-      ? `Your favorite getaway is waiting, ${ctx.guestName} 🌴`
-      : `Last chance: return-guest rates at ${ctx.propertyName}`,
-    html: `
-      <div style="font-family:sans-serif;max-width:480px;margin:0 auto;color:#111">
-        <h2 style="color:${ctx.brandColor}">${isFirstRebook ? "Ready for a return trip?" : "One more reminder 🏡"}</h2>
-        <p>Hi ${ctx.guestName}, it's been a while since you stayed at <strong>${ctx.propertyName}</strong>.</p>
-        <p>${isFirstRebook ? "Planning your next getaway? Past guests get access to our best rates." : "Spots are filling up — book now to lock in your preferred dates."}</p>
-        <div style="margin:24px 0">${bookingCta}</div>
+  if (step === "rebook_1" || step === "rebook_2") {
+    return {
+      subject: `Come back to ${ctx.propertyName} & save ${ctx.discountPercent}%`,
+      html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
+        <h2>Ready for another trip to ${ctx.propertyName}, ${ctx.guestName}?</h2>
+        <p>As a past guest, book directly with us to skip platform service fees and save ${ctx.discountPercent}%.</p>
+        <p style="margin:24px 0"><a href="${ctx.rebookLink}" style="display:inline-block;background:${ctx.brandColor};color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">${ctx.rebookingLabel}</a></p>
         ${footer(ctx.optOutUrl, ctx.propertyName)}
       </div>`,
+    };
+  }
+
+  return {
+    subject: `Thank you for staying at ${ctx.propertyName}!`,
+    html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
+      <h2>Safe travels home, ${ctx.guestName}!</h2>
+      <p>Thank you for staying at ${ctx.propertyName}. Next time you plan a trip, book direct to skip the platform fees.</p>
+      <p style="margin:24px 0"><a href="${ctx.rebookLink}" style="display:inline-block;background:${ctx.brandColor};color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">${ctx.rebookingLabel}</a></p>
+      ${footer(ctx.optOutUrl, ctx.propertyName)}
+    </div>`,
   };
 }

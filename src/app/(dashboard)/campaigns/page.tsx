@@ -77,6 +77,40 @@ export default async function CampaignsPage({
             </select>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Audience segment
+              </label>
+              <select name="segment" defaultValue="all" className={inputClass}>
+                <option value="all">All past guests</option>
+                <option value="property">Stayed at this property</option>
+                <option value="repeat">Repeat guests (2+ stays)</option>
+                <option value="wifi">Wi-Fi QR captures only</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                CRM tag filter <span className="text-slate-400 font-normal">(optional)</span>
+              </label>
+              <input
+                name="tag"
+                placeholder="e.g. VIP, Ski Group"
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Channel
+              </label>
+              <select name="channel" defaultValue="email" className={inputClass}>
+                <option value="email">Email</option>
+                <option value="sms">SMS broadcast (Twilio)</option>
+                <option value="both">Email + SMS</option>
+              </select>
+            </div>
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-zinc-700 mb-1">
               Subject

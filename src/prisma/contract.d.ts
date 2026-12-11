@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5d71f5e4bd360ae8bea9246b93fe10d97bbef78245d96d6a6e91164e443a9291'>;
+  StorageHashBase<'2b1913d4dcb2500b62cdff0768da713bd3ddf912e5abe8db8f6fea2eda0309a5'>;
 export type ExecutionHash =
-  ExecutionHashBase<'fd22ba59fa2123a6bea611323e67dc4d50998a558232fc7a6e4f056c2d90cc77'>;
+  ExecutionHashBase<'e6325b34820c16d29449683a92a0b7813fd4875f0e7e94d3f6cdf4dfea45dae8'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -322,10 +322,22 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_Booking = {
+    agreementSignedAt: FieldOutputTypes['public']['Booking']['agreementSignedAt'];
+    agreementSignedIp: FieldOutputTypes['public']['Booking']['agreementSignedIp'];
+    agreementSignedName: FieldOutputTypes['public']['Booking']['agreementSignedName'];
+    arrivedAt: FieldOutputTypes['public']['Booking']['arrivedAt'];
+    balanceAmount: FieldOutputTypes['public']['Booking']['balanceAmount'];
+    balanceDueAt: FieldOutputTypes['public']['Booking']['balanceDueAt'];
+    balancePaidAt: FieldOutputTypes['public']['Booking']['balancePaidAt'];
+    balanceStripeSessionId: FieldOutputTypes['public']['Booking']['balanceStripeSessionId'];
     checkIn: FieldOutputTypes['public']['Booking']['checkIn'];
+    checkInStatus: FieldOutputTypes['public']['Booking']['checkInStatus'];
     checkOut: FieldOutputTypes['public']['Booking']['checkOut'];
+    checkedOutAt: FieldOutputTypes['public']['Booking']['checkedOutAt'];
     createdAt: FieldOutputTypes['public']['Booking']['createdAt'];
     depositAmount: FieldOutputTypes['public']['Booking']['depositAmount'];
+    discountAmount: FieldOutputTypes['public']['Booking']['discountAmount'];
+    doorCode: FieldOutputTypes['public']['Booking']['doorCode'];
     email: FieldOutputTypes['public']['Booking']['email'];
     guestId: FieldOutputTypes['public']['Booking']['guestId'];
     guests: FieldOutputTypes['public']['Booking']['guests'];
@@ -333,7 +345,11 @@ export namespace Models {
     name: FieldOutputTypes['public']['Booking']['name'];
     organizationId: FieldOutputTypes['public']['Booking']['organizationId'];
     phone: FieldOutputTypes['public']['Booking']['phone'];
+    promoCode: FieldOutputTypes['public']['Booking']['promoCode'];
     propertyId: FieldOutputTypes['public']['Booking']['propertyId'];
+    securityDepositAmount: FieldOutputTypes['public']['Booking']['securityDepositAmount'];
+    securityDepositIntentId: FieldOutputTypes['public']['Booking']['securityDepositIntentId'];
+    securityDepositStatus: FieldOutputTypes['public']['Booking']['securityDepositStatus'];
     status: FieldOutputTypes['public']['Booking']['status'];
     stripeSessionId: FieldOutputTypes['public']['Booking']['stripeSessionId'];
     totalAmount: FieldOutputTypes['public']['Booking']['totalAmount'];
@@ -363,7 +379,11 @@ export namespace Models {
     organizationId: FieldOutputTypes['public']['Guest']['organizationId'];
     otaMasked: FieldOutputTypes['public']['Guest']['otaMasked'];
     phone: FieldOutputTypes['public']['Guest']['phone'];
+    referralCode: FieldOutputTypes['public']['Guest']['referralCode'];
+    referredByGuestId: FieldOutputTypes['public']['Guest']['referredByGuestId'];
     source: FieldOutputTypes['public']['Guest']['source'];
+    stayGroupId: FieldOutputTypes['public']['Guest']['stayGroupId'];
+    tags: FieldOutputTypes['public']['Guest']['tags'];
     unsubscribeToken: FieldOutputTypes['public']['Guest']['unsubscribeToken'];
     updatedAt: FieldOutputTypes['public']['Guest']['updatedAt'];
     consentLogs: public_ConsentLog[];
@@ -405,6 +425,9 @@ export namespace Models {
     notifyPhone: FieldOutputTypes['public']['Organization']['notifyPhone'];
     plan: FieldOutputTypes['public']['Organization']['plan'];
     slug: FieldOutputTypes['public']['Organization']['slug'];
+    stripeCustomerId: FieldOutputTypes['public']['Organization']['stripeCustomerId'];
+    stripeSubscriptionId: FieldOutputTypes['public']['Organization']['stripeSubscriptionId'];
+    subscriptionStatus: FieldOutputTypes['public']['Organization']['subscriptionStatus'];
     updatedAt: FieldOutputTypes['public']['Organization']['updatedAt'];
     guests: public_Guest[];
     members: public_Member[];
@@ -427,10 +450,24 @@ export namespace Models {
     to: FieldOutputTypes['public']['OutboundMessage']['to'];
     readonly [RelationKeys]?: never;
   };
+  export type public_PromoCode = {
+    code: FieldOutputTypes['public']['PromoCode']['code'];
+    createdAt: FieldOutputTypes['public']['PromoCode']['createdAt'];
+    expiresAt: FieldOutputTypes['public']['PromoCode']['expiresAt'];
+    id: FieldOutputTypes['public']['PromoCode']['id'];
+    isActive: FieldOutputTypes['public']['PromoCode']['isActive'];
+    maxUses: FieldOutputTypes['public']['PromoCode']['maxUses'];
+    organizationId: FieldOutputTypes['public']['PromoCode']['organizationId'];
+    type: FieldOutputTypes['public']['PromoCode']['type'];
+    usedCount: FieldOutputTypes['public']['PromoCode']['usedCount'];
+    value: FieldOutputTypes['public']['PromoCode']['value'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Property = {
     address: FieldOutputTypes['public']['Property']['address'];
     checkInTime: FieldOutputTypes['public']['Property']['checkInTime'];
     checkOutTime: FieldOutputTypes['public']['Property']['checkOutTime'];
+    cleaningFee: FieldOutputTypes['public']['Property']['cleaningFee'];
     createdAt: FieldOutputTypes['public']['Property']['createdAt'];
     directBookingUrl: FieldOutputTypes['public']['Property']['directBookingUrl'];
     icalUrl: FieldOutputTypes['public']['Property']['icalUrl'];
@@ -438,14 +475,22 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['Property']['isActive'];
     lastIcalSync: FieldOutputTypes['public']['Property']['lastIcalSync'];
     marketType: FieldOutputTypes['public']['Property']['marketType'];
+    minNights: FieldOutputTypes['public']['Property']['minNights'];
     name: FieldOutputTypes['public']['Property']['name'];
     nightlyRate: FieldOutputTypes['public']['Property']['nightlyRate'];
     organizationId: FieldOutputTypes['public']['Property']['organizationId'];
+    rentalAgreementText: FieldOutputTypes['public']['Property']['rentalAgreementText'];
+    securityDepositAmount: FieldOutputTypes['public']['Property']['securityDepositAmount'];
     setupPasswordRemovedAt: FieldOutputTypes['public']['Property']['setupPasswordRemovedAt'];
     setupQrPrintedAt: FieldOutputTypes['public']['Property']['setupQrPrintedAt'];
     slug: FieldOutputTypes['public']['Property']['slug'];
+    smartLockDeviceId: FieldOutputTypes['public']['Property']['smartLockDeviceId'];
+    smartLockProvider: FieldOutputTypes['public']['Property']['smartLockProvider'];
+    taxRatePercent: FieldOutputTypes['public']['Property']['taxRatePercent'];
     timezone: FieldOutputTypes['public']['Property']['timezone'];
+    turnoverChecklist: FieldOutputTypes['public']['Property']['turnoverChecklist'];
     updatedAt: FieldOutputTypes['public']['Property']['updatedAt'];
+    weekendNightlyRate: FieldOutputTypes['public']['Property']['weekendNightlyRate'];
     wifiPassword: FieldOutputTypes['public']['Property']['wifiPassword'];
     wifiSsid: FieldOutputTypes['public']['Property']['wifiSsid'];
     organization: public_Organization;
@@ -482,6 +527,20 @@ export namespace Models {
     organizationId: FieldOutputTypes['public']['ReviewFeedback']['organizationId'];
     propertyId: FieldOutputTypes['public']['ReviewFeedback']['propertyId'];
     rating: FieldOutputTypes['public']['ReviewFeedback']['rating'];
+    resolutionNotes: FieldOutputTypes['public']['ReviewFeedback']['resolutionNotes'];
+    resolvedAt: FieldOutputTypes['public']['ReviewFeedback']['resolvedAt'];
+    status: FieldOutputTypes['public']['ReviewFeedback']['status'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_SeasonalRate = {
+    createdAt: FieldOutputTypes['public']['SeasonalRate']['createdAt'];
+    endDate: FieldOutputTypes['public']['SeasonalRate']['endDate'];
+    id: FieldOutputTypes['public']['SeasonalRate']['id'];
+    label: FieldOutputTypes['public']['SeasonalRate']['label'];
+    minNights: FieldOutputTypes['public']['SeasonalRate']['minNights'];
+    nightlyRate: FieldOutputTypes['public']['SeasonalRate']['nightlyRate'];
+    propertyId: FieldOutputTypes['public']['SeasonalRate']['propertyId'];
+    startDate: FieldOutputTypes['public']['SeasonalRate']['startDate'];
     readonly [RelationKeys]?: never;
   };
   export type public_Session = {
@@ -514,16 +573,45 @@ export namespace Models {
     readonly [RelationKeys]?: 'guest' | 'organization' | 'property';
   };
   export type public_Task = {
+    checklistJson: FieldOutputTypes['public']['Task']['checklistJson'];
     completedAt: FieldOutputTypes['public']['Task']['completedAt'];
     createdAt: FieldOutputTypes['public']['Task']['createdAt'];
     dueDate: FieldOutputTypes['public']['Task']['dueDate'];
     id: FieldOutputTypes['public']['Task']['id'];
+    issueFlagged: FieldOutputTypes['public']['Task']['issueFlagged'];
+    issueNotes: FieldOutputTypes['public']['Task']['issueNotes'];
     notes: FieldOutputTypes['public']['Task']['notes'];
     organizationId: FieldOutputTypes['public']['Task']['organizationId'];
+    photoUrl: FieldOutputTypes['public']['Task']['photoUrl'];
     propertyId: FieldOutputTypes['public']['Task']['propertyId'];
     status: FieldOutputTypes['public']['Task']['status'];
+    stayId: FieldOutputTypes['public']['Task']['stayId'];
     title: FieldOutputTypes['public']['Task']['title'];
     updatedAt: FieldOutputTypes['public']['Task']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_Upsell = {
+    createdAt: FieldOutputTypes['public']['Upsell']['createdAt'];
+    description: FieldOutputTypes['public']['Upsell']['description'];
+    id: FieldOutputTypes['public']['Upsell']['id'];
+    isActive: FieldOutputTypes['public']['Upsell']['isActive'];
+    organizationId: FieldOutputTypes['public']['Upsell']['organizationId'];
+    price: FieldOutputTypes['public']['Upsell']['price'];
+    propertyId: FieldOutputTypes['public']['Upsell']['propertyId'];
+    title: FieldOutputTypes['public']['Upsell']['title'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_UpsellOrder = {
+    amount: FieldOutputTypes['public']['UpsellOrder']['amount'];
+    createdAt: FieldOutputTypes['public']['UpsellOrder']['createdAt'];
+    guestEmail: FieldOutputTypes['public']['UpsellOrder']['guestEmail'];
+    guestName: FieldOutputTypes['public']['UpsellOrder']['guestName'];
+    id: FieldOutputTypes['public']['UpsellOrder']['id'];
+    organizationId: FieldOutputTypes['public']['UpsellOrder']['organizationId'];
+    propertyId: FieldOutputTypes['public']['UpsellOrder']['propertyId'];
+    status: FieldOutputTypes['public']['UpsellOrder']['status'];
+    stripeSessionId: FieldOutputTypes['public']['UpsellOrder']['stripeSessionId'];
+    upsellId: FieldOutputTypes['public']['UpsellOrder']['upsellId'];
     readonly [RelationKeys]?: never;
   };
   export type public_User = {
@@ -548,9 +636,36 @@ export namespace Models {
     value: FieldOutputTypes['public']['Verification']['value'];
     readonly [RelationKeys]?: never;
   };
+  export type public_WaitlistEntry = {
+    checkIn: FieldOutputTypes['public']['WaitlistEntry']['checkIn'];
+    checkOut: FieldOutputTypes['public']['WaitlistEntry']['checkOut'];
+    createdAt: FieldOutputTypes['public']['WaitlistEntry']['createdAt'];
+    email: FieldOutputTypes['public']['WaitlistEntry']['email'];
+    id: FieldOutputTypes['public']['WaitlistEntry']['id'];
+    name: FieldOutputTypes['public']['WaitlistEntry']['name'];
+    notifiedAt: FieldOutputTypes['public']['WaitlistEntry']['notifiedAt'];
+    organizationId: FieldOutputTypes['public']['WaitlistEntry']['organizationId'];
+    phone: FieldOutputTypes['public']['WaitlistEntry']['phone'];
+    propertyId: FieldOutputTypes['public']['WaitlistEntry']['propertyId'];
+    status: FieldOutputTypes['public']['WaitlistEntry']['status'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_WebhookEndpoint = {
+    createdAt: FieldOutputTypes['public']['WebhookEndpoint']['createdAt'];
+    events: FieldOutputTypes['public']['WebhookEndpoint']['events'];
+    id: FieldOutputTypes['public']['WebhookEndpoint']['id'];
+    isActive: FieldOutputTypes['public']['WebhookEndpoint']['isActive'];
+    lastStatus: FieldOutputTypes['public']['WebhookEndpoint']['lastStatus'];
+    lastTriggeredAt: FieldOutputTypes['public']['WebhookEndpoint']['lastTriggeredAt'];
+    organizationId: FieldOutputTypes['public']['WebhookEndpoint']['organizationId'];
+    secret: FieldOutputTypes['public']['WebhookEndpoint']['secret'];
+    url: FieldOutputTypes['public']['WebhookEndpoint']['url'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_WifiPage = {
     bodyText: FieldOutputTypes['public']['WifiPage']['bodyText'];
     brandColor: FieldOutputTypes['public']['WifiPage']['brandColor'];
+    cardTemplate: FieldOutputTypes['public']['WifiPage']['cardTemplate'];
     checkInInfo: FieldOutputTypes['public']['WifiPage']['checkInInfo'];
     checkOutInfo: FieldOutputTypes['public']['WifiPage']['checkOutInfo'];
     consentText: FieldOutputTypes['public']['WifiPage']['consentText'];
@@ -559,21 +674,33 @@ export namespace Models {
     depositPercent: FieldOutputTypes['public']['WifiPage']['depositPercent'];
     directBookingEnabled: FieldOutputTypes['public']['WifiPage']['directBookingEnabled'];
     discountPercent: FieldOutputTypes['public']['WifiPage']['discountPercent'];
+    guideItemsJson: FieldOutputTypes['public']['WifiPage']['guideItemsJson'];
     headlineText: FieldOutputTypes['public']['WifiPage']['headlineText'];
     houseRules: FieldOutputTypes['public']['WifiPage']['houseRules'];
     id: FieldOutputTypes['public']['WifiPage']['id'];
     localTips: FieldOutputTypes['public']['WifiPage']['localTips'];
     logoUrl: FieldOutputTypes['public']['WifiPage']['logoUrl'];
+    midStayPulseEnabled: FieldOutputTypes['public']['WifiPage']['midStayPulseEnabled'];
+    preArrivalEnabled: FieldOutputTypes['public']['WifiPage']['preArrivalEnabled'];
     propertyId: FieldOutputTypes['public']['WifiPage']['propertyId'];
     rebookingLabel: FieldOutputTypes['public']['WifiPage']['rebookingLabel'];
     rebookingMode: FieldOutputTypes['public']['WifiPage']['rebookingMode'];
     rebookingUrl: FieldOutputTypes['public']['WifiPage']['rebookingUrl'];
     reviewRequestEnabled: FieldOutputTypes['public']['WifiPage']['reviewRequestEnabled'];
     reviewUrl: FieldOutputTypes['public']['WifiPage']['reviewUrl'];
+    seqPreArrivalHours: FieldOutputTypes['public']['WifiPage']['seqPreArrivalHours'];
+    seqRebook1Body: FieldOutputTypes['public']['WifiPage']['seqRebook1Body'];
     seqRebook1Days: FieldOutputTypes['public']['WifiPage']['seqRebook1Days'];
+    seqRebook1Subject: FieldOutputTypes['public']['WifiPage']['seqRebook1Subject'];
+    seqRebook2Body: FieldOutputTypes['public']['WifiPage']['seqRebook2Body'];
     seqRebook2Days: FieldOutputTypes['public']['WifiPage']['seqRebook2Days'];
+    seqRebook2Subject: FieldOutputTypes['public']['WifiPage']['seqRebook2Subject'];
+    seqReviewBody: FieldOutputTypes['public']['WifiPage']['seqReviewBody'];
     seqReviewDays: FieldOutputTypes['public']['WifiPage']['seqReviewDays'];
+    seqReviewSubject: FieldOutputTypes['public']['WifiPage']['seqReviewSubject'];
+    seqThankYouBody: FieldOutputTypes['public']['WifiPage']['seqThankYouBody'];
     seqThankYouDays: FieldOutputTypes['public']['WifiPage']['seqThankYouDays'];
+    seqThankYouSubject: FieldOutputTypes['public']['WifiPage']['seqThankYouSubject'];
     tvInfo: FieldOutputTypes['public']['WifiPage']['tvInfo'];
     updatedAt: FieldOutputTypes['public']['WifiPage']['updatedAt'];
     property: public_Property;
@@ -617,14 +744,20 @@ export declare const models: {
     Member: Models.public_Member;
     Organization: Models.public_Organization;
     OutboundMessage: Models.public_OutboundMessage;
+    PromoCode: Models.public_PromoCode;
     Property: Models.public_Property;
     RepeatInquiry: Models.public_RepeatInquiry;
     ReviewFeedback: Models.public_ReviewFeedback;
+    SeasonalRate: Models.public_SeasonalRate;
     Session: Models.public_Session;
     Stay: Models.public_Stay;
     Task: Models.public_Task;
+    Upsell: Models.public_Upsell;
+    UpsellOrder: Models.public_UpsellOrder;
     User: Models.public_User;
     Verification: Models.public_Verification;
+    WaitlistEntry: Models.public_WaitlistEntry;
+    WebhookEndpoint: Models.public_WebhookEndpoint;
     WifiPage: Models.public_WifiPage;
     WifiScan: Models.public_WifiScan;
     WifiSequence: Models.public_WifiSequence;
@@ -762,6 +895,62 @@ type ContractBase = Omit<
             };
             readonly Booking: {
               columns: {
+                readonly agreementSignedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly agreementSignedIp: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly agreementSignedName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly arrivedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly balanceAmount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly balanceDueAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly balancePaidAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly balanceStripeSessionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly checkIn: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -769,10 +958,27 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly checkInStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
                 readonly checkOut: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly checkedOutAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
@@ -788,6 +994,22 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly discountAmount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly doorCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly email: {
@@ -836,10 +1058,42 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly promoCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly propertyId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly securityDepositAmount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly securityDepositIntentId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly securityDepositStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'none'>;
+                  };
                   readonly many: false;
                 };
                 readonly status: {
@@ -1024,6 +1278,18 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly referralCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly referredByGuestId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly source: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1033,6 +1299,22 @@ type ContractBase = Omit<
                     readonly value: DefaultLiteralValue<'pg/text@1', 'wifi'>;
                   };
                   readonly many: false;
+                };
+                readonly stayGroupId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tags: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', readonly []>;
+                  };
+                  readonly many: { readonly elementNullable: false };
                 };
                 readonly unsubscribeToken: {
                   readonly dataType: 'pg/text';
@@ -1051,6 +1333,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
                 { readonly columns: readonly ['organizationId', 'email'] },
+                { readonly columns: readonly ['referralCode'] },
                 { readonly columns: readonly ['unsubscribeToken'] },
               ];
               indexes: readonly [
@@ -1301,6 +1584,24 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly stripeCustomerId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly stripeSubscriptionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly subscriptionStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1401,6 +1702,89 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly PromoCode: {
+              columns: {
+                readonly code: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly maxUses: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly organizationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'percent'>;
+                  };
+                  readonly many: false;
+                };
+                readonly usedCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly value: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['code'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly Property: {
               columns: {
                 readonly address: {
@@ -1426,6 +1810,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', '11:00'>;
+                  };
+                  readonly many: false;
+                };
+                readonly cleaningFee: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
                   };
                   readonly many: false;
                 };
@@ -1482,6 +1876,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly minNights: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 2>;
+                  };
+                  readonly many: false;
+                };
                 readonly name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1498,6 +1902,22 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rentalAgreementText: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly securityDepositAmount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
                 readonly setupPasswordRemovedAt: {
@@ -1520,6 +1940,28 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly smartLockDeviceId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly smartLockProvider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly taxRatePercent: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly timezone: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1530,11 +1972,23 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly turnoverChecklist: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly weekendNightlyRate: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly wifiPassword: {
@@ -1743,6 +2197,89 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly resolutionNotes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly resolvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'open'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly SeasonalRate: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly endDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly label: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly minNights: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly nightlyRate: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly propertyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly startDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
               };
@@ -1976,6 +2513,12 @@ type ContractBase = Omit<
             };
             readonly Task: {
               columns: {
+                readonly checklistJson: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly completedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -2004,10 +2547,175 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly issueFlagged: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly issueNotes: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly notes: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly organizationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly photoUrl: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly propertyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'open'>;
+                  };
+                  readonly many: false;
+                };
+                readonly stayId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly Upsell: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly organizationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly price: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly propertyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly UpsellOrder: {
+              columns: {
+                readonly amount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly guestEmail: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly guestName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly organizationId: {
@@ -2028,21 +2736,20 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/text@1', 'open'>;
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'pending'>;
                   };
                   readonly many: false;
                 };
-                readonly title: {
+                readonly stripeSessionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly upsellId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly updatedAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
               };
@@ -2156,6 +2863,158 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly WaitlistEntry: {
+              columns: {
+                readonly checkIn: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly checkOut: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly notifiedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly organizationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly propertyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'waiting'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly WebhookEndpoint: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly events: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly lastStatus: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lastTriggeredAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly organizationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly secret: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly url: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly WifiPage: {
               columns: {
                 readonly bodyText: {
@@ -2178,6 +3037,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', '#3B82F6'>;
+                  };
+                  readonly many: false;
+                };
+                readonly cardTemplate: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'modern'>;
                   };
                   readonly many: false;
                 };
@@ -2254,6 +3123,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly guideItemsJson: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly headlineText: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -2289,6 +3164,26 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly midStayPulseEnabled: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly preArrivalEnabled: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly propertyId: {
@@ -2339,6 +3234,22 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly seqPreArrivalHours: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 48>;
+                  };
+                  readonly many: false;
+                };
+                readonly seqRebook1Body: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly seqRebook1Days: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2347,6 +3258,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/int4@1', 180>;
                   };
+                  readonly many: false;
+                };
+                readonly seqRebook1Subject: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly seqRebook2Body: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly seqRebook2Days: {
@@ -2359,6 +3282,18 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly seqRebook2Subject: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly seqReviewBody: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly seqReviewDays: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2369,6 +3304,18 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly seqReviewSubject: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly seqThankYouBody: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly seqThankYouDays: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -2377,6 +3324,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
                   };
+                  readonly many: false;
+                };
+                readonly seqThankYouSubject: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly tvInfo: {
@@ -2623,6 +3576,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'OutboundMessage';
     };
+    readonly PromoCode: { readonly namespace: 'public' & NamespaceId; readonly model: 'PromoCode' };
     readonly Property: { readonly namespace: 'public' & NamespaceId; readonly model: 'Property' };
     readonly RepeatInquiry: {
       readonly namespace: 'public' & NamespaceId;
@@ -2632,13 +3586,30 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ReviewFeedback';
     };
+    readonly SeasonalRate: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SeasonalRate';
+    };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
     readonly Stay: { readonly namespace: 'public' & NamespaceId; readonly model: 'Stay' };
     readonly Task: { readonly namespace: 'public' & NamespaceId; readonly model: 'Task' };
+    readonly Upsell: { readonly namespace: 'public' & NamespaceId; readonly model: 'Upsell' };
+    readonly UpsellOrder: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'UpsellOrder';
+    };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly Verification: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Verification';
+    };
+    readonly WaitlistEntry: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WaitlistEntry';
+    };
+    readonly WebhookEndpoint: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WebhookEndpoint';
     };
     readonly WifiPage: { readonly namespace: 'public' & NamespaceId; readonly model: 'WifiPage' };
     readonly WifiScan: { readonly namespace: 'public' & NamespaceId; readonly model: 'WifiScan' };
@@ -2755,6 +3726,54 @@ type ContractBase = Omit<
           };
           readonly Booking: {
             readonly fields: {
+              readonly agreementSignedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly agreementSignedIp: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly agreementSignedName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly arrivedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly balanceAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly balanceDueAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly balancePaidAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly balanceStripeSessionId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly checkIn: {
                 readonly nullable: false;
                 readonly type: {
@@ -2763,8 +3782,20 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly checkInStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly checkOut: {
                 readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly checkedOutAt: {
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -2782,6 +3813,14 @@ type ContractBase = Omit<
               readonly depositAmount: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly discountAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly doorCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly email: {
                 readonly nullable: false;
@@ -2811,7 +3850,23 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly promoCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly propertyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly securityDepositAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly securityDepositIntentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly securityDepositStatus: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -2841,10 +3896,22 @@ type ContractBase = Omit<
               readonly table: 'Booking';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly agreementSignedAt: { readonly column: 'agreementSignedAt' };
+                readonly agreementSignedIp: { readonly column: 'agreementSignedIp' };
+                readonly agreementSignedName: { readonly column: 'agreementSignedName' };
+                readonly arrivedAt: { readonly column: 'arrivedAt' };
+                readonly balanceAmount: { readonly column: 'balanceAmount' };
+                readonly balanceDueAt: { readonly column: 'balanceDueAt' };
+                readonly balancePaidAt: { readonly column: 'balancePaidAt' };
+                readonly balanceStripeSessionId: { readonly column: 'balanceStripeSessionId' };
                 readonly checkIn: { readonly column: 'checkIn' };
+                readonly checkInStatus: { readonly column: 'checkInStatus' };
                 readonly checkOut: { readonly column: 'checkOut' };
+                readonly checkedOutAt: { readonly column: 'checkedOutAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly depositAmount: { readonly column: 'depositAmount' };
+                readonly discountAmount: { readonly column: 'discountAmount' };
+                readonly doorCode: { readonly column: 'doorCode' };
                 readonly email: { readonly column: 'email' };
                 readonly guestId: { readonly column: 'guestId' };
                 readonly guests: { readonly column: 'guests' };
@@ -2852,7 +3919,11 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly organizationId: { readonly column: 'organizationId' };
                 readonly phone: { readonly column: 'phone' };
+                readonly promoCode: { readonly column: 'promoCode' };
                 readonly propertyId: { readonly column: 'propertyId' };
+                readonly securityDepositAmount: { readonly column: 'securityDepositAmount' };
+                readonly securityDepositIntentId: { readonly column: 'securityDepositIntentId' };
+                readonly securityDepositStatus: { readonly column: 'securityDepositStatus' };
                 readonly status: { readonly column: 'status' };
                 readonly stripeSessionId: { readonly column: 'stripeSessionId' };
                 readonly totalAmount: { readonly column: 'totalAmount' };
@@ -2978,9 +4049,26 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly referralCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly referredByGuestId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly source: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stayGroupId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tags: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
               };
               readonly unsubscribeToken: {
                 readonly nullable: true;
@@ -3053,7 +4141,11 @@ type ContractBase = Omit<
                 readonly organizationId: { readonly column: 'organizationId' };
                 readonly otaMasked: { readonly column: 'otaMasked' };
                 readonly phone: { readonly column: 'phone' };
+                readonly referralCode: { readonly column: 'referralCode' };
+                readonly referredByGuestId: { readonly column: 'referredByGuestId' };
                 readonly source: { readonly column: 'source' };
+                readonly stayGroupId: { readonly column: 'stayGroupId' };
+                readonly tags: { readonly column: 'tags' };
                 readonly unsubscribeToken: { readonly column: 'unsubscribeToken' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
@@ -3241,6 +4333,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly stripeCustomerId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stripeSubscriptionId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly subscriptionStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -3306,6 +4410,9 @@ type ContractBase = Omit<
                 readonly notifyPhone: { readonly column: 'notifyPhone' };
                 readonly plan: { readonly column: 'plan' };
                 readonly slug: { readonly column: 'slug' };
+                readonly stripeCustomerId: { readonly column: 'stripeCustomerId' };
+                readonly stripeSubscriptionId: { readonly column: 'stripeSubscriptionId' };
+                readonly subscriptionStatus: { readonly column: 'subscriptionStatus' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -3389,6 +4496,75 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PromoCode: {
+            readonly fields: {
+              readonly code: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly expiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly maxUses: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly usedCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly value: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'PromoCode';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly code: { readonly column: 'code' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly maxUses: { readonly column: 'maxUses' };
+                readonly organizationId: { readonly column: 'organizationId' };
+                readonly type: { readonly column: 'type' };
+                readonly usedCount: { readonly column: 'usedCount' };
+                readonly value: { readonly column: 'value' };
+              };
+            };
+          };
           readonly Property: {
             readonly fields: {
               readonly address: {
@@ -3402,6 +4578,10 @@ type ContractBase = Omit<
               readonly checkOutTime: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cleaningFee: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
@@ -3439,6 +4619,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly minNights: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3450,6 +4634,14 @@ type ContractBase = Omit<
               readonly organizationId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rentalAgreementText: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly securityDepositAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly setupPasswordRemovedAt: {
                 readonly nullable: true;
@@ -3471,8 +4663,24 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly smartLockDeviceId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly smartLockProvider: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly taxRatePercent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly timezone: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly turnoverChecklist: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly updatedAt: {
@@ -3482,6 +4690,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
+              };
+              readonly weekendNightlyRate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly wifiPassword: {
                 readonly nullable: true;
@@ -3543,6 +4755,7 @@ type ContractBase = Omit<
                 readonly address: { readonly column: 'address' };
                 readonly checkInTime: { readonly column: 'checkInTime' };
                 readonly checkOutTime: { readonly column: 'checkOutTime' };
+                readonly cleaningFee: { readonly column: 'cleaningFee' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly directBookingUrl: { readonly column: 'directBookingUrl' };
                 readonly icalUrl: { readonly column: 'icalUrl' };
@@ -3550,14 +4763,22 @@ type ContractBase = Omit<
                 readonly isActive: { readonly column: 'isActive' };
                 readonly lastIcalSync: { readonly column: 'lastIcalSync' };
                 readonly marketType: { readonly column: 'marketType' };
+                readonly minNights: { readonly column: 'minNights' };
                 readonly name: { readonly column: 'name' };
                 readonly nightlyRate: { readonly column: 'nightlyRate' };
                 readonly organizationId: { readonly column: 'organizationId' };
+                readonly rentalAgreementText: { readonly column: 'rentalAgreementText' };
+                readonly securityDepositAmount: { readonly column: 'securityDepositAmount' };
                 readonly setupPasswordRemovedAt: { readonly column: 'setupPasswordRemovedAt' };
                 readonly setupQrPrintedAt: { readonly column: 'setupQrPrintedAt' };
                 readonly slug: { readonly column: 'slug' };
+                readonly smartLockDeviceId: { readonly column: 'smartLockDeviceId' };
+                readonly smartLockProvider: { readonly column: 'smartLockProvider' };
+                readonly taxRatePercent: { readonly column: 'taxRatePercent' };
                 readonly timezone: { readonly column: 'timezone' };
+                readonly turnoverChecklist: { readonly column: 'turnoverChecklist' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly weekendNightlyRate: { readonly column: 'weekendNightlyRate' };
                 readonly wifiPassword: { readonly column: 'wifiPassword' };
                 readonly wifiSsid: { readonly column: 'wifiSsid' };
               };
@@ -3712,6 +4933,22 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly resolutionNotes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly resolvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: Record<string, never>;
             readonly storage: {
@@ -3726,6 +4963,72 @@ type ContractBase = Omit<
                 readonly organizationId: { readonly column: 'organizationId' };
                 readonly propertyId: { readonly column: 'propertyId' };
                 readonly rating: { readonly column: 'rating' };
+                readonly resolutionNotes: { readonly column: 'resolutionNotes' };
+                readonly resolvedAt: { readonly column: 'resolvedAt' };
+                readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+          readonly SeasonalRate: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly endDate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly minNights: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly nightlyRate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly propertyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startDate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'SeasonalRate';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly endDate: { readonly column: 'endDate' };
+                readonly id: { readonly column: 'id' };
+                readonly label: { readonly column: 'label' };
+                readonly minNights: { readonly column: 'minNights' };
+                readonly nightlyRate: { readonly column: 'nightlyRate' };
+                readonly propertyId: { readonly column: 'propertyId' };
+                readonly startDate: { readonly column: 'startDate' };
               };
             };
           };
@@ -3923,6 +5226,10 @@ type ContractBase = Omit<
           };
           readonly Task: {
             readonly fields: {
+              readonly checklistJson: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly completedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -3951,6 +5258,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly issueFlagged: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly issueNotes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly notes: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3959,12 +5274,20 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly photoUrl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly propertyId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly status: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stayId: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly title: {
@@ -3985,16 +5308,141 @@ type ContractBase = Omit<
               readonly table: 'Task';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly checklistJson: { readonly column: 'checklistJson' };
                 readonly completedAt: { readonly column: 'completedAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly dueDate: { readonly column: 'dueDate' };
                 readonly id: { readonly column: 'id' };
+                readonly issueFlagged: { readonly column: 'issueFlagged' };
+                readonly issueNotes: { readonly column: 'issueNotes' };
                 readonly notes: { readonly column: 'notes' };
+                readonly organizationId: { readonly column: 'organizationId' };
+                readonly photoUrl: { readonly column: 'photoUrl' };
+                readonly propertyId: { readonly column: 'propertyId' };
+                readonly status: { readonly column: 'status' };
+                readonly stayId: { readonly column: 'stayId' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly Upsell: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly price: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly propertyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'Upsell';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly organizationId: { readonly column: 'organizationId' };
+                readonly price: { readonly column: 'price' };
+                readonly propertyId: { readonly column: 'propertyId' };
+                readonly title: { readonly column: 'title' };
+              };
+            };
+          };
+          readonly UpsellOrder: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly guestEmail: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly guestName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly propertyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stripeSessionId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly upsellId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'UpsellOrder';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly guestEmail: { readonly column: 'guestEmail' };
+                readonly guestName: { readonly column: 'guestName' };
+                readonly id: { readonly column: 'id' };
                 readonly organizationId: { readonly column: 'organizationId' };
                 readonly propertyId: { readonly column: 'propertyId' };
                 readonly status: { readonly column: 'status' };
-                readonly title: { readonly column: 'title' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly stripeSessionId: { readonly column: 'stripeSessionId' };
+                readonly upsellId: { readonly column: 'upsellId' };
               };
             };
           };
@@ -4139,6 +5587,153 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly WaitlistEntry: {
+            readonly fields: {
+              readonly checkIn: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly checkOut: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly email: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly notifiedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly propertyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'WaitlistEntry';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly checkIn: { readonly column: 'checkIn' };
+                readonly checkOut: { readonly column: 'checkOut' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly notifiedAt: { readonly column: 'notifiedAt' };
+                readonly organizationId: { readonly column: 'organizationId' };
+                readonly phone: { readonly column: 'phone' };
+                readonly propertyId: { readonly column: 'propertyId' };
+                readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+          readonly WebhookEndpoint: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly events: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly many: { readonly elementNullable: false };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly lastStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly lastTriggeredAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly secret: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'WebhookEndpoint';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly events: { readonly column: 'events' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly lastStatus: { readonly column: 'lastStatus' };
+                readonly lastTriggeredAt: { readonly column: 'lastTriggeredAt' };
+                readonly organizationId: { readonly column: 'organizationId' };
+                readonly secret: { readonly column: 'secret' };
+                readonly url: { readonly column: 'url' };
+              };
+            };
+          };
           readonly WifiPage: {
             readonly fields: {
               readonly bodyText: {
@@ -4146,6 +5741,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly brandColor: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cardTemplate: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -4185,6 +5784,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly guideItemsJson: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly headlineText: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -4204,6 +5807,14 @@ type ContractBase = Omit<
               readonly logoUrl: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly midStayPulseEnabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly preArrivalEnabled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly propertyId: {
                 readonly nullable: false;
@@ -4229,21 +5840,57 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly seqPreArrivalHours: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly seqRebook1Body: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly seqRebook1Days: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly seqRebook1Subject: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly seqRebook2Body: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly seqRebook2Days: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly seqRebook2Subject: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly seqReviewBody: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly seqReviewDays: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly seqReviewSubject: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly seqThankYouBody: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly seqThankYouDays: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly seqThankYouSubject: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly tvInfo: {
                 readonly nullable: true;
@@ -4289,6 +5936,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly bodyText: { readonly column: 'bodyText' };
                 readonly brandColor: { readonly column: 'brandColor' };
+                readonly cardTemplate: { readonly column: 'cardTemplate' };
                 readonly checkInInfo: { readonly column: 'checkInInfo' };
                 readonly checkOutInfo: { readonly column: 'checkOutInfo' };
                 readonly consentText: { readonly column: 'consentText' };
@@ -4297,21 +5945,33 @@ type ContractBase = Omit<
                 readonly depositPercent: { readonly column: 'depositPercent' };
                 readonly directBookingEnabled: { readonly column: 'directBookingEnabled' };
                 readonly discountPercent: { readonly column: 'discountPercent' };
+                readonly guideItemsJson: { readonly column: 'guideItemsJson' };
                 readonly headlineText: { readonly column: 'headlineText' };
                 readonly houseRules: { readonly column: 'houseRules' };
                 readonly id: { readonly column: 'id' };
                 readonly localTips: { readonly column: 'localTips' };
                 readonly logoUrl: { readonly column: 'logoUrl' };
+                readonly midStayPulseEnabled: { readonly column: 'midStayPulseEnabled' };
+                readonly preArrivalEnabled: { readonly column: 'preArrivalEnabled' };
                 readonly propertyId: { readonly column: 'propertyId' };
                 readonly rebookingLabel: { readonly column: 'rebookingLabel' };
                 readonly rebookingMode: { readonly column: 'rebookingMode' };
                 readonly rebookingUrl: { readonly column: 'rebookingUrl' };
                 readonly reviewRequestEnabled: { readonly column: 'reviewRequestEnabled' };
                 readonly reviewUrl: { readonly column: 'reviewUrl' };
+                readonly seqPreArrivalHours: { readonly column: 'seqPreArrivalHours' };
+                readonly seqRebook1Body: { readonly column: 'seqRebook1Body' };
                 readonly seqRebook1Days: { readonly column: 'seqRebook1Days' };
+                readonly seqRebook1Subject: { readonly column: 'seqRebook1Subject' };
+                readonly seqRebook2Body: { readonly column: 'seqRebook2Body' };
                 readonly seqRebook2Days: { readonly column: 'seqRebook2Days' };
+                readonly seqRebook2Subject: { readonly column: 'seqRebook2Subject' };
+                readonly seqReviewBody: { readonly column: 'seqReviewBody' };
                 readonly seqReviewDays: { readonly column: 'seqReviewDays' };
+                readonly seqReviewSubject: { readonly column: 'seqReviewSubject' };
+                readonly seqThankYouBody: { readonly column: 'seqThankYouBody' };
                 readonly seqThankYouDays: { readonly column: 'seqThankYouDays' };
+                readonly seqThankYouSubject: { readonly column: 'seqThankYouSubject' };
                 readonly tvInfo: { readonly column: 'tvInfo' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
@@ -4756,6 +6416,26 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'PromoCode';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PromoCode';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'Property';
             readonly field: 'createdAt';
             readonly namespace: 'public';
@@ -4850,6 +6530,26 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'SeasonalRate';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'SeasonalRate';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'Session';
             readonly field: 'createdAt';
             readonly namespace: 'public';
@@ -4961,6 +6661,46 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'Upsell';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Upsell';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'UpsellOrder';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'UpsellOrder';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'User';
             readonly field: 'createdAt';
             readonly namespace: 'public';
@@ -5025,6 +6765,46 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Verification';
             readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'WaitlistEntry';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'WaitlistEntry';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'WebhookEndpoint';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'WebhookEndpoint';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

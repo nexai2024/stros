@@ -3,16 +3,26 @@
 import { db } from "@/prisma/db";
 import { scheduleWifiSequence } from "@/modules/wifi-capture/sequences";
 import { headers } from "next/headers";
+import { generateQrDataUrl } from "@/lib/qr";
+import { dispatchWebhookEvent } from "@/lib/webhooks";
+import { sendSms } from "@/lib/sms";
+import { createUpsellSession, stripeConfigured } from "@/lib/stripe";
+import { guestUrl } from "@/lib/guest-url";
+import { redirect } from "next/navigation";
 
 export interface CaptureResult {
   success: boolean;
   error?: string;
   wifiPassword?: string;
   wifiSsid?: string;
+  nativeWifiQr?: string | null;
   rebookingMode?: string;
   rebookingUrl?: string | null;
   rebookingLabel?: string;
   wantsInquiry?: boolean;
+  guestEmail?: string;
+  guestName?: string | null;
+  upsells?: { id: string; title: string; description: string | null; price: number }[];
 }
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -21,7 +31,6 @@ const CONSENT_WINDOW_MS = 24 * 60 * 60 * 1000;
 export async function captureGuestAction(
   formData: FormData
 ): Promise<CaptureResult> {
-  // Honeypot: real guests never fill this hidden field. Bots get a quiet fail.
   if (String(formData.get("website") ?? "").trim()) {
     return { success: false };
   }
@@ -63,20 +72,34 @@ export async function captureGuestAction(
     null;
   const userAgent = headerStore.get("user-agent") ?? null;
 
-  // Upsert guest
+  // Find current active stay (for multi-guest group stay tagging).
+  const today = new Date();
+  const currentStay = await db.orm.public.Stay.where({
+    propertyId,
+    status: "confirmed",
+  })
+    .where((s) => s.checkIn.lte(today))
+    .where((s) => s.checkOut.gte(today))
+    .first();
+
   const existing = await db.orm.public.Guest.where({
     organizationId: property.organizationId,
     email,
   }).first();
 
+  const stayGroupId =
+    currentStay && currentStay.guestId && currentStay.guestId !== existing?.id
+      ? currentStay.id
+      : null;
+
   let guest;
   if (existing) {
     guest = existing;
-    // Update if we now have more data
-    if (phone || firstName) {
+    if (phone || firstName || stayGroupId) {
       await db.orm.public.Guest.where({ id: existing.id }).update({
         phone: phone ?? existing.phone,
         firstName: firstName ?? existing.firstName,
+        stayGroupId: stayGroupId ?? existing.stayGroupId,
       });
     }
   } else {
@@ -88,10 +111,10 @@ export async function captureGuestAction(
       lastName: null,
       source: "wifi",
       otaMasked: email.includes("@reply.airbnb.com"),
+      stayGroupId,
     });
   }
 
-  // Log consent once per 24h. Repeated scans must not inflate the audit trail.
   const since = new Date(Date.now() - CONSENT_WINDOW_MS);
   const recentConsent = await db.orm.public.ConsentLog.where({
     guestId: guest.id,
@@ -108,7 +131,6 @@ export async function captureGuestAction(
       userAgent,
       consentText: wifiPage.consentText,
     });
-
     if (phone) {
       await db.orm.public.ConsentLog.create({
         guestId: guest.id,
@@ -121,7 +143,6 @@ export async function captureGuestAction(
     }
   }
 
-  // Mark the newest unconverted scan as converted. No new scan is created here.
   const latestScan = await db.orm.public.WifiScan.where({
     propertyId,
     converted: false,
@@ -136,23 +157,12 @@ export async function captureGuestAction(
     });
   }
 
-  // Find the current stay (if any) based on today's date
-  const today = new Date();
-  const currentStay = await db.orm.public.Stay.where({
-    propertyId,
-    status: "confirmed",
-  })
-    .where((s) => s.checkIn.lte(today))
-    .where((s) => s.checkOut.gte(today))
-    .first();
-
   if (currentStay && !currentStay.guestId) {
     await db.orm.public.Stay.where({ id: currentStay.id }).update({
       guestId: guest.id,
     });
   }
 
-  // Schedule rebooking sequences
   await scheduleWifiSequence({
     guestId: guest.id,
     wifiPageId,
@@ -160,18 +170,148 @@ export async function captureGuestAction(
     checkoutDate: currentStay?.checkOut ?? undefined,
   });
 
-  // Keep the host's CTA wording, but always show the current discount.
+  await dispatchWebhookEvent(property.organizationId, "guest.captured", {
+    guestId: guest.id,
+    propertyId: property.id,
+    email,
+    firstName,
+    phone,
+    isGroupGuest: Boolean(stayGroupId),
+  });
+
   const rebookingLabel = /\d+\s*%/.test(wifiPage.rebookingLabel)
     ? wifiPage.rebookingLabel.replace(/\d+\s*%/, `${wifiPage.discountPercent}%`)
     : wifiPage.rebookingLabel;
+
+  const nativeWifiQr =
+    property.wifiSsid && property.wifiPassword
+      ? await generateQrDataUrl(
+          `WIFI:T:WPA;S:${property.wifiSsid};P:${property.wifiPassword};;`
+        )
+      : null;
+
+  const upsells = await db.orm.public.Upsell.where({
+    propertyId: property.id,
+    isActive: true,
+  }).all();
 
   return {
     success: true,
     wifiPassword: property.wifiPassword ?? "",
     wifiSsid: property.wifiSsid ?? "",
+    nativeWifiQr,
     rebookingMode: wifiPage.rebookingMode,
     rebookingUrl: wifiPage.rebookingUrl,
     rebookingLabel,
     wantsInquiry: wifiPage.rebookingMode === "inquiry_form",
+    guestEmail: email,
+    guestName: firstName,
+    upsells: upsells.map((u) => ({
+      id: u.id,
+      title: u.title,
+      description: u.description,
+      price: u.price,
+    })),
   };
+}
+
+export async function guestCheckInStatusAction(formData: FormData) {
+  const propertyId = String(formData.get("propertyId") ?? "");
+  const email = String(formData.get("email") ?? "").toLowerCase().trim();
+  const status = String(formData.get("status") ?? "") === "checked_out" ? "checked_out" : "arrived";
+
+  const property = await db.orm.public.Property.where({ id: propertyId }).first();
+  if (!property) return { ok: false };
+
+  const org = await db.orm.public.Organization.where({
+    id: property.organizationId,
+  }).first();
+
+  const booking = email
+    ? await db.orm.public.Booking.where({
+        propertyId: property.id,
+        email,
+        status: "confirmed",
+      })
+        .orderBy((b) => b.checkIn.desc())
+        .first()
+    : null;
+
+  if (booking) {
+    await db.orm.public.Booking.where({ id: booking.id }).update({
+      checkInStatus: status,
+      ...(status === "arrived" ? { arrivedAt: new Date() } : { checkedOutAt: new Date() }),
+    });
+  }
+
+  if (org?.notifyPhone) {
+    await sendSms({
+      to: org.notifyPhone,
+      body:
+        status === "checked_out"
+          ? `${property.name}: Guest (${email || "current stay"}) just checked out! Turnover can begin.`
+          : `${property.name}: Guest (${email || "current stay"}) has arrived safely.`,
+      organizationId: property.organizationId,
+      sourceModule: "guest-status",
+    });
+  }
+
+  await dispatchWebhookEvent(
+    property.organizationId,
+    status === "checked_out" ? "guest.checked_out" : "guest.checked_in",
+    {
+      propertyId: property.id,
+      propertyName: property.name,
+      guestEmail: email,
+      bookingId: booking?.id ?? null,
+    }
+  );
+
+  return { ok: true, status };
+}
+
+export async function buyUpsellAction(formData: FormData) {
+  const upsellId = String(formData.get("upsellId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const guestEmail = String(formData.get("guestEmail") ?? "").toLowerCase().trim();
+  const guestName = String(formData.get("guestName") ?? "").trim() || null;
+
+  const upsell = await db.orm.public.Upsell.where({ id: upsellId }).first();
+  if (!upsell || !upsell.isActive || !guestEmail) redirect(`/w/${slug}`);
+
+  const org = await db.orm.public.Organization.where({
+    id: upsell.organizationId,
+  }).first();
+
+  const order = await db.orm.public.UpsellOrder.create({
+    organizationId: upsell.organizationId,
+    propertyId: upsell.propertyId,
+    upsellId: upsell.id,
+    guestEmail,
+    guestName,
+    amount: upsell.price,
+    status: "pending",
+  });
+
+  const base = guestUrl(org ?? { customDomain: null }, `/w/${slug}`);
+  if (stripeConfigured()) {
+    try {
+      const session = await createUpsellSession({
+        upsellOrderId: order.id,
+        amount: upsell.price,
+        productName: upsell.title,
+        customerEmail: guestEmail,
+        successUrl: `${base}?upsell=paid`,
+        cancelUrl: base,
+      });
+      await db.orm.public.UpsellOrder.where({ id: order.id }).update({
+        stripeSessionId: session.id,
+      });
+      redirect(session.url);
+    } catch {
+      // Fallback below
+    }
+  }
+
+  redirect(`${base}?upsell=requested`);
 }

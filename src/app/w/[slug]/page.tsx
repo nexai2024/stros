@@ -49,46 +49,66 @@ export default async function WifiCapturePage({
   });
 
   return (
-    <div
-      className="min-h-screen flex flex-col items-center justify-center px-4 py-10"
-      style={{ fontFamily: "system-ui, sans-serif" }}
-    >
-      <div className="w-full max-w-sm">
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80 text-slate-900 flex flex-col items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm rounded-3xl border border-slate-200/90 bg-white p-7 shadow-xl shadow-slate-900/5">
         {/* Header */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-6">
           <div
-            className="inline-flex h-14 w-14 items-center justify-center rounded-2xl text-2xl mb-4"
-            style={{ backgroundColor: `${wifiPage.brandColor}20` }}
+            className="inline-flex h-14 w-14 items-center justify-center rounded-2xl mb-4"
+            style={{
+              backgroundColor: `${wifiPage.brandColor}18`,
+              color: wifiPage.brandColor,
+            }}
           >
-            📶
+            <svg
+              className="h-7 w-7"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z"
+              />
+            </svg>
           </div>
-          <h1 className="text-2xl font-bold text-zinc-900 mb-2">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            {property.name}
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 mb-2">
             {wifiPage.headlineText}
           </h1>
-          <p className="text-sm text-zinc-500 leading-relaxed">
+          <p className="text-sm text-slate-600 leading-relaxed">
             {wifiPage.bodyText}
           </p>
         </div>
 
-        <div className="mb-6 rounded-2xl border border-zinc-200 bg-white p-4 text-sm text-zinc-600">
-          <p>
-            <span className="font-medium text-zinc-900">Check-in</span>{" "}
-            {property.checkInTime}
-            <span className="mx-2 text-zinc-300">|</span>
-            <span className="font-medium text-zinc-900">Check-out</span>{" "}
-            {property.checkOutTime}
-          </p>
+        <div className="mb-6 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-sm text-slate-600">
+          <div className="flex items-center justify-between text-xs">
+            <span>
+              <span className="font-semibold text-slate-900">Check-in</span>{" "}
+              {property.checkInTime}
+            </span>
+            <span className="text-slate-300">|</span>
+            <span>
+              <span className="font-semibold text-slate-900">Check-out</span>{" "}
+              {property.checkOutTime}
+            </span>
+          </div>
           {wifiPage.houseRules && (
-            <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-zinc-500">
+            <p className="mt-2.5 whitespace-pre-line text-xs leading-relaxed text-slate-600">
               {wifiPage.houseRules}
             </p>
           )}
           <Link
             href={`/w/${property.slug}/guide`}
-            className="mt-2 inline-block text-xs font-medium underline"
+            className="mt-2.5 inline-block text-xs font-semibold hover:underline"
             style={{ color: wifiPage.brandColor }}
           >
-            Open the full guest guide
+            Open the full guest guide →
           </Link>
         </div>
 
@@ -109,24 +129,24 @@ export default async function WifiCapturePage({
           }
           depositPercent={wifiPage.depositPercent}
         />
-
-        <p className="mt-8 text-center text-xs text-zinc-400">
-          Already stayed with us?{" "}
-          <Link
-            href={`/w/${property.slug}/repeat-stay`}
-            className="underline hover:text-zinc-600"
-          >
-            Request a repeat stay
-          </Link>
-          {" · "}
-          <Link
-            href={`/w/${property.slug}/review`}
-            className="underline hover:text-zinc-600"
-          >
-            Leave a review
-          </Link>
-        </p>
       </div>
+
+      <p className="mt-6 text-center text-xs text-slate-500">
+        Already stayed with us?{" "}
+        <Link
+          href={`/w/${property.slug}/repeat-stay`}
+          className="font-medium text-slate-700 underline hover:text-slate-900"
+        >
+          Request a repeat stay
+        </Link>
+        {" · "}
+        <Link
+          href={`/w/${property.slug}/review`}
+          className="font-medium text-slate-700 underline hover:text-slate-900"
+        >
+          Leave a review
+        </Link>
+      </p>
     </div>
   );
 }

@@ -1,7 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { captureGuestAction, type CaptureResult } from "@/app/w/[slug]/actions";
+import {
+  buyUpsellAction,
+  captureGuestAction,
+  guestCheckInStatusAction,
+  type CaptureResult,
+} from "@/app/w/[slug]/actions";
 
 interface Props {
   propertyId: string;
@@ -23,8 +28,6 @@ export function WifiCaptureForm({
   propertyId,
   propertySlug,
   wifiPage,
-  wifiSsid,
-  wifiPassword,
   hostEmail,
   bookingEnabled,
   depositPercent,
@@ -33,6 +36,7 @@ export function WifiCaptureForm({
   const [result, setResult] = useState<CaptureResult | null>(null);
   const [copied, setCopied] = useState(false);
   const [consented, setConsented] = useState(false);
+  const [stayStatusMsg, setStayStatusMsg] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -55,58 +59,170 @@ export function WifiCaptureForm({
     }
   }
 
+  function sendStatus(status: "arrived" | "checked_out") {
+    const fd = new FormData();
+    fd.set("propertyId", propertyId);
+    fd.set("email", result?.guestEmail ?? "");
+    fd.set("status", status);
+    startTransition(async () => {
+      await guestCheckInStatusAction(fd);
+      setStayStatusMsg(
+        status === "checked_out"
+          ? "Thanks for letting us know — safe travels!"
+          : "Host notified that you arrived safely. Enjoy your stay!"
+      );
+    });
+  }
+
   if (result?.success) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-4">
         {/* Password reveal card */}
         <div
-          className="rounded-2xl p-6 text-white text-center"
+          className="rounded-2xl p-6 text-white text-center shadow-md"
           style={{ backgroundColor: wifiPage.brandColor }}
         >
-          <p className="text-sm font-medium opacity-80 mb-1">
+          <p className="text-xs font-semibold uppercase tracking-wider text-white/80 mb-1">
             {result.wifiSsid ? `Network: ${result.wifiSsid}` : "Wi-Fi Password"}
           </p>
-          <p className="text-3xl font-bold tracking-widest mb-4">
+          <p className="font-mono text-2xl sm:text-3xl font-bold tracking-widest mb-4 break-all">
             {result.wifiPassword}
           </p>
           <button
+            type="button"
             onClick={copyPassword}
-            className="rounded-xl bg-white/20 hover:bg-white/30 px-6 py-2.5 text-sm font-semibold transition-colors"
+            className="rounded-xl bg-white/20 hover:bg-white/30 px-6 py-2.5 text-sm font-semibold text-white transition-colors"
           >
             {copied ? "✓ Copied!" : "Copy Password"}
           </button>
         </div>
 
+        {/* Native Wi-Fi QR for instant tap/scan on another device */}
+        {result.nativeWifiQr && (
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={result.nativeWifiQr}
+              alt="Direct Wi-Fi QR"
+              width={64}
+              height={64}
+              className="rounded-lg border border-slate-200 bg-white"
+            />
+            <div className="text-xs text-slate-600">
+              <p className="font-semibold text-slate-900">
+                Connecting another phone?
+              </p>
+              <p className="mt-0.5">
+                Scan this QR with any camera to join Wi-Fi automatically.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Guest Check-In / Checkout status buttons */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5">
+          <p className="text-xs font-semibold text-slate-700 mb-2">
+            Quick stay updates
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => sendStatus("arrived")}
+              disabled={isPending}
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+            >
+              We&apos;ve arrived!
+            </button>
+            <button
+              type="button"
+              onClick={() => sendStatus("checked_out")}
+              disabled={isPending}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              We&apos;ve checked out
+            </button>
+          </div>
+          {stayStatusMsg && (
+            <p className="mt-2 text-xs font-medium text-emerald-700">
+              {stayStatusMsg}
+            </p>
+          )}
+        </div>
+
+        {/* In-Stay Upsells */}
+        {result.upsells && result.upsells.length > 0 && (
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Upgrade your stay
+            </p>
+            {result.upsells.map((u) => (
+              <form
+                key={u.id}
+                action={buyUpsellAction}
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3"
+              >
+                <input type="hidden" name="upsellId" value={u.id} />
+                <input type="hidden" name="slug" value={propertySlug} />
+                <input
+                  type="hidden"
+                  name="guestEmail"
+                  value={result.guestEmail ?? ""}
+                />
+                <input
+                  type="hidden"
+                  name="guestName"
+                  value={result.guestName ?? ""}
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900">
+                    {u.title}
+                  </p>
+                  {u.description && (
+                    <p className="text-xs text-slate-500">{u.description}</p>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  className="flex-none rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
+                  style={{ backgroundColor: wifiPage.brandColor }}
+                >
+                  ${(u.price / 100).toFixed(0)}
+                </button>
+              </form>
+            ))}
+          </div>
+        )}
+
         {/* iOS Wi-Fi deep link */}
         <a
           href={`https://wi-fi.app/join?ssid=${encodeURIComponent(result.wifiSsid ?? "")}&password=${encodeURIComponent(result.wifiPassword ?? "")}`}
-          className="block rounded-xl border border-zinc-200 px-4 py-3 text-center text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
+          className="block rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
         >
-          📱 Connect automatically on iPhone
+          Connect automatically on iPhone
         </a>
 
-        {/* Guidebook — every stay gets local tips, not just the password */}
+        {/* Guidebook */}
         <a
           href={`/w/${propertySlug}/guide`}
-          className="block rounded-xl border border-zinc-200 px-4 py-3 text-center text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
+          className="block rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
         >
-          🗺️ Check-in, house rules & local tips
+          Check-in, house rules &amp; local tips
         </a>
 
         <a
           href={`/w/${propertySlug}/review`}
-          className="block rounded-xl border border-zinc-200 px-4 py-3 text-center text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
+          className="block rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
         >
-          ⭐ Leave a review before you go
+          Leave a review before you go
         </a>
 
-        {/* Rebooking CTA — never a dead end */}
+        {/* Rebooking CTA */}
         {result.rebookingMode === "direct_link" && result.rebookingUrl && (
           <a
             href={result.rebookingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold text-white transition-colors"
+            className="block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
             style={{ backgroundColor: wifiPage.brandColor }}
           >
             {result.rebookingLabel ?? "Book Again & Save"}
@@ -116,7 +232,7 @@ export function WifiCaptureForm({
         {bookingEnabled && (
           <a
             href={`/w/${propertySlug}/book`}
-            className="block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold text-white transition-colors"
+            className="block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
             style={{ backgroundColor: wifiPage.brandColor }}
           >
             Book direct — {depositPercent}% deposit
@@ -126,20 +242,23 @@ export function WifiCaptureForm({
         {result.wantsInquiry && (
           <a
             href={`/w/${propertySlug}/repeat-stay`}
-            className="block w-full rounded-xl border-2 px-4 py-3 text-center text-sm font-semibold transition-colors"
-            style={{ borderColor: wifiPage.brandColor, color: wifiPage.brandColor }}
+            className="block w-full rounded-xl border-2 bg-white px-4 py-3 text-center text-sm font-semibold transition-colors hover:bg-slate-50"
+            style={{
+              borderColor: wifiPage.brandColor,
+              color: wifiPage.brandColor,
+            }}
           >
             {result.rebookingLabel ?? "Book Again & Save"}
           </a>
         )}
 
-        <div className="space-y-2 text-center">
-          <p className="text-xs text-zinc-400 leading-relaxed">
+        <div className="space-y-2 pt-1 text-center">
+          <p className="text-xs text-slate-500 leading-relaxed">
             Tip: tap Share → Add to Home Screen to keep this page handy.
           </p>
           <a
             href={`mailto:${hostEmail ?? ""}?subject=${encodeURIComponent("Wi-Fi help")}`}
-            className="text-xs text-zinc-500 underline hover:text-zinc-700"
+            className="text-xs font-medium text-slate-600 underline hover:text-slate-900"
           >
             Trouble connecting? Message the host
           </a>
@@ -150,7 +269,6 @@ export function WifiCaptureForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Honeypot: hidden from people, filled by bots */}
       <div className="hidden" aria-hidden="true">
         <label>
           Website
@@ -159,19 +277,20 @@ export function WifiCaptureForm({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-zinc-700 mb-1">
+        <label className="block text-sm font-medium text-slate-700 mb-1.5">
           First name
         </label>
         <input
           name="firstName"
           type="text"
           autoComplete="given-name"
-          className="w-full rounded-xl border border-zinc-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          placeholder="Alex"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-zinc-700 mb-1">
+        <label className="block text-sm font-medium text-slate-700 mb-1.5">
           Email address *
         </label>
         <input
@@ -179,19 +298,21 @@ export function WifiCaptureForm({
           type="email"
           required
           autoComplete="email"
-          className="w-full rounded-xl border border-zinc-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          placeholder="you@example.com"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-zinc-700 mb-1">
-          Phone <span className="text-zinc-400 font-normal">(optional)</span>
+        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+          Phone <span className="text-slate-400 font-normal">(optional)</span>
         </label>
         <input
           name="phone"
           type="tel"
           autoComplete="tel"
-          className="w-full rounded-xl border border-zinc-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+          placeholder="(555) 123-4567"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 
@@ -201,21 +322,23 @@ export function WifiCaptureForm({
           required
           checked={consented}
           onChange={(e) => setConsented(e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-blue-600"
+          className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-blue-600"
         />
-        <span className="text-xs text-zinc-500 leading-relaxed">
+        <span className="text-xs text-slate-600 leading-relaxed">
           {wifiPage.consentText}
         </span>
       </label>
 
       {result && !result.success && result.error && (
-        <p className="text-sm text-red-600">{result.error}</p>
+        <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+          {result.error}
+        </p>
       )}
 
       <button
         type="submit"
         disabled={isPending || !consented}
-        className="w-full rounded-xl py-3.5 text-sm font-semibold text-white transition-colors disabled:opacity-60"
+        className="w-full rounded-xl py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:opacity-50"
         style={{ backgroundColor: wifiPage.brandColor }}
       >
         {isPending ? "Just a moment…" : wifiPage.ctaText}

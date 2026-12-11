@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireMembership } from "@/lib/auth";
 import { db } from "@/prisma/db";
+import { sendSms } from "@/lib/sms";
+import { dispatchWebhookEvent } from "@/lib/webhooks";
 
 async function ownedProperty(propertyId: string, organizationId: string) {
   return db.orm.public.Property.where({
@@ -19,15 +21,26 @@ export async function createTaskAction(formData: FormData) {
   const dueRaw = String(formData.get("dueDate") ?? "").trim();
 
   if (!title) return;
-  if (!(await ownedProperty(propertyId, org.id))) return;
+  const property = await ownedProperty(propertyId, org.id);
+  if (!property) return;
 
   const dueDate = dueRaw ? new Date(`${dueRaw}T12:00:00Z`) : null;
+  const checklistJson = property.turnoverChecklist
+    ? JSON.stringify(
+        property.turnoverChecklist
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((item) => ({ item, done: false }))
+      )
+    : null;
 
   await db.orm.public.Task.create({
     organizationId: org.id,
     propertyId,
     title,
     notes,
+    checklistJson,
     dueDate: dueDate && !Number.isNaN(dueDate.getTime()) ? dueDate : null,
     status: "open",
     completedAt: null,
@@ -53,6 +66,53 @@ export async function toggleTaskAction(formData: FormData) {
     status: nextStatus,
     completedAt: nextStatus === "done" ? new Date() : null,
   });
+
+  revalidatePath("/tasks");
+  revalidatePath("/dashboard");
+}
+
+export async function submitCleanerReportAction(formData: FormData) {
+  const { org } = await requireMembership();
+  const taskId = String(formData.get("taskId") ?? "");
+  const photoUrl = String(formData.get("photoUrl") ?? "").trim() || null;
+  const issueNotes = String(formData.get("issueNotes") ?? "").trim() || null;
+  const markDone = formData.get("markDone") === "1";
+
+  const task = await db.orm.public.Task.where({
+    id: taskId,
+    organizationId: org.id,
+  }).first();
+  if (!task) return;
+
+  const issueFlagged = Boolean(issueNotes);
+
+  await db.orm.public.Task.where({ id: task.id }).update({
+    photoUrl:
+      photoUrl && (photoUrl.startsWith("http://") || photoUrl.startsWith("https://"))
+        ? photoUrl
+        : task.photoUrl,
+    issueNotes,
+    issueFlagged,
+    ...(markDone ? { status: "done", completedAt: new Date() } : {}),
+  });
+
+  if (issueFlagged && issueNotes) {
+    if (org.notifyPhone) {
+      await sendSms({
+        to: org.notifyPhone,
+        body: `STR OS Maintenance Alert (${task.title}): ${issueNotes}`,
+        organizationId: org.id,
+        sourceModule: "cleaner-issue",
+      });
+    }
+    await dispatchWebhookEvent(org.id, "task.issue_reported", {
+      taskId: task.id,
+      propertyId: task.propertyId,
+      title: task.title,
+      issueNotes,
+      photoUrl,
+    });
+  }
 
   revalidatePath("/tasks");
   revalidatePath("/dashboard");

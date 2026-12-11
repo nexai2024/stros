@@ -637,6 +637,95 @@ It takes 20 seconds, and the same card has our local tips.`;
               </div>
             </div>
 
+            <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Pre-Arrival, Mid-Stay &amp; Custom Sequence Copy
+              </p>
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                <input
+                  type="checkbox"
+                  name="preArrivalEnabled"
+                  defaultChecked={wifiPage.preArrivalEnabled}
+                  className="h-4 w-4 rounded border-slate-300 accent-blue-600"
+                />
+                Send 48-hour pre-arrival check-in &amp; door code email
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+                <input
+                  type="checkbox"
+                  name="midStayPulseEnabled"
+                  defaultChecked={wifiPage.midStayPulseEnabled}
+                  className="h-4 w-4 rounded border-slate-300 accent-blue-600"
+                />
+                Send morning-after &ldquo;Is everything 5-star?&rdquo; pulse check
+              </label>
+
+              <p className="text-[11px] text-slate-500">
+                Optional custom email copy (supports{" "}
+                <span className="font-mono">{"{{firstName}}"}</span>,{" "}
+                <span className="font-mono">{"{{propertyName}}"}</span>,{" "}
+                <span className="font-mono">{"{{discountPercent}}"}</span>):
+              </p>
+
+              <div className="grid grid-cols-1 gap-2">
+                <input
+                  name="seqThankYouSubject"
+                  defaultValue={wifiPage.seqThankYouSubject ?? ""}
+                  placeholder="Thank-you subject (optional)"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                />
+                <textarea
+                  name="seqThankYouBody"
+                  rows={2}
+                  defaultValue={wifiPage.seqThankYouBody ?? ""}
+                  placeholder="Thank-you body (optional)..."
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  name="seqRebook1Subject"
+                  defaultValue={wifiPage.seqRebook1Subject ?? ""}
+                  placeholder="6-month return offer subject (optional)"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                />
+                <textarea
+                  name="seqRebook1Body"
+                  rows={2}
+                  defaultValue={wifiPage.seqRebook1Body ?? ""}
+                  placeholder="6-month return offer body (optional)..."
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Printable QR Card Theme
+                </label>
+                <select
+                  name="cardTemplate"
+                  defaultValue={wifiPage.cardTemplate}
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                >
+                  <option value="modern">Modern</option>
+                  <option value="cabin">Rustic Cabin</option>
+                  <option value="coastal">Coastal</option>
+                  <option value="minimal">Minimal</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Structured Guidebook Cards (JSON array — category, title, details, mapsUrl, phone, imageUrl)
+                </label>
+                <textarea
+                  name="guideItemsJson"
+                  rows={3}
+                  defaultValue={wifiPage.guideItemsJson ?? ""}
+                  placeholder={'[{"category":"Coffee","title":"Pine Roasters","details":"Best latte in town","mapsUrl":"https://maps.google.com/?q=Pine+Roasters","phone":"555-0100"}]'}
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono"
+                />
+              </div>
+            </div>
+
             <div>
               <p className="text-xs text-zinc-400 break-all">
                 Repeat-stay page: {inquiryUrl}
