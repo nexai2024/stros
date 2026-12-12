@@ -11,6 +11,7 @@ import {
 } from "@/lib/auth";
 import { uniqueSlug } from "@/lib/slugify";
 import { db } from "@/prisma/db";
+import { logger } from "@/lib/logger";
 
 export async function registerAction(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -43,7 +44,8 @@ export async function registerAction(formData: FormData) {
         redirect("/register?error=email_taken");
       }
     }
-    throw err;
+    logger.error("auth/register", "Unexpected signUpEmail error", { err });
+    redirect("/register?error=server_error");
   }
 
   const org = await db.orm.public.Organization.create({

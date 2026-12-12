@@ -43,7 +43,7 @@ export async function importGuestsAction(formData: FormData) {
 
   const dataRows = headerHasEmail ? rows.slice(1) : rows;
 
-  let emailIndex = headerHasEmail
+  const emailIndex = headerHasEmail
     ? findColumn(first, ["email"])
     : rows[0].findIndex((cell) => cell.includes("@"));
 

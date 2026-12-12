@@ -24,6 +24,8 @@ const money = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
+export const dynamic = "force-dynamic";
+
 export default async function BookPage({
   params,
   searchParams,

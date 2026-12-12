@@ -26,12 +26,11 @@ export default async function SettingsPage({
   const { org } = await requireOwner();
   const { saved, demo, error } = await searchParams;
 
-  const [propertyCount, firstProperty] = await Promise.all([
-    db.orm.public.Property.where({ organizationId: org.id }).aggregate((a) => ({
-      count: a.count(),
-    })),
-    db.orm.public.Property.where({ organizationId: org.id }).first(),
-  ]);
+  const propertyCount = await db.orm.public.Property.where({
+    organizationId: org.id,
+  }).aggregate((a) => ({
+    count: a.count(),
+  }));
 
   const baseUrl = await resolveOrgGuestBaseUrl(org);
 

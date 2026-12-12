@@ -6,6 +6,7 @@
 
 import { Resend } from "resend";
 import { db } from "@/prisma/db";
+import { logger } from "@/lib/logger";
 
 export interface SendEmailOptions {
   to: string;
@@ -25,9 +26,9 @@ export async function sendEmail(opts: SendEmailOptions) {
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
-    console.warn(
-      `[messaging] RESEND_API_KEY is not set. Email to ${opts.to} was logged but not sent.`
-    );
+    logger.warn("messaging", "RESEND_API_KEY is not set; email logged only", {
+      sourceModule: opts.sourceModule,
+    });
   } else {
     try {
       const resend = new Resend(apiKey);
@@ -41,8 +42,17 @@ export async function sendEmail(opts: SendEmailOptions) {
       if (result.data?.id) {
         externalId = result.data.id;
         status = "sent";
+      } else if (result.error) {
+        logger.error("messaging", "Resend rejected email", {
+          sourceModule: opts.sourceModule,
+          error: result.error.message,
+        });
       }
-    } catch {
+    } catch (err) {
+      logger.error("messaging", "Email send threw exception", {
+        sourceModule: opts.sourceModule,
+        err,
+      });
       status = "failed";
     }
   }

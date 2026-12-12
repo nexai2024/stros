@@ -10,6 +10,7 @@ import { Pool } from "pg";
 import { cache } from "react";
 import { db } from "@/prisma/db";
 import { getEnvAppUrl } from "@/lib/app-url";
+import { logger } from "@/lib/logger";
 
 const SESSION_TTL_DAYS = 30;
 const RESET_TTL_SECONDS = 60 * 60; // 1 hour
@@ -41,8 +42,8 @@ async function sendPasswordResetEmail(email: string, token: string) {
   const link = `${appUrl()}/reset-password/${token}`;
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    // Local dev without email: print the link so you can still sign in.
-    console.log(`[better-auth] Password reset link: ${link}`);
+    // Local dev without email: log reset link so you can still sign in.
+    logger.info("auth", "Password reset link (RESEND_API_KEY not set)", { link });
     return;
   }
 
@@ -69,6 +70,23 @@ export const auth = betterAuth({
   database: authPool,
   baseURL: appUrl(),
   secret: process.env.BETTER_AUTH_SECRET,
+  trustedOrigins: (request) => {
+    const origins = new Set<string>([appUrl()]);
+    const originHeader = request?.headers.get("origin");
+    const hostHeader =
+      request?.headers.get("x-forwarded-host") ?? request?.headers.get("host");
+    if (hostHeader) {
+      const cleanHost = hostHeader.split(",")[0].trim();
+      const proto =
+        request?.headers.get("x-forwarded-proto")?.split(",")[0].trim() ??
+        "https";
+      origins.add(`${proto}://${cleanHost}`);
+    }
+    if (originHeader && process.env.NODE_ENV !== "production") {
+      origins.add(originHeader);
+    }
+    return [...origins];
+  },
   // Map Better Auth core tables to the PascalCase tables defined in src/prisma/contract.prisma.
   user: { modelName: "User" },
   session: {
@@ -87,7 +105,7 @@ export const auth = betterAuth({
       try {
         await sendPasswordResetEmail(user.email, token);
       } catch (err) {
-        console.error("[better-auth] Failed to send password reset email:", err);
+        logger.error("auth", "Failed to send password reset email", { err });
       }
     },
   },

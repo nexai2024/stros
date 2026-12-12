@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createPropertyAction } from "./actions";
 
 const ERRORS: Record<string, string> = {
@@ -152,12 +153,12 @@ export default async function NewPropertyPage({
           >
             Save Property
           </button>
-          <a
+          <Link
             href="/properties"
             className="rounded-lg border border-zinc-200 px-5 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
           >
             Cancel
-          </a>
+          </Link>
         </div>
       </form>
     </div>

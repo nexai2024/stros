@@ -34,6 +34,7 @@ export default async function GuestsPage() {
           </Link>
           <a
             href="/guests/export"
+            download
             className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
           >
             Export CSV

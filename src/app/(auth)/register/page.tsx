@@ -7,6 +7,7 @@ const MESSAGES: Record<string, string> = {
   invalid_email: "Enter a valid email address.",
   weak_password: "Use at least 8 characters with a letter and a number.",
   email_taken: "An account with this email already exists. Sign in instead.",
+  server_error: "Could not create your account right now. Please try again.",
 };
 
 export default async function RegisterPage({

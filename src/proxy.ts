@@ -10,6 +10,7 @@ const PUBLIC_PREFIXES = [
   "/reset-password",
   "/api/auth",
   "/api/cron",
+  "/api/health",
   "/api/ical",
   "/api/stripe/webhook",
   "/w/",

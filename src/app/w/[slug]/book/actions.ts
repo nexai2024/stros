@@ -67,8 +67,11 @@ export async function createBookingAction(formData: FormData) {
 
   const directEnabled =
     property.directBookingEnabled || Boolean(wifiPage?.directBookingEnabled);
-  if (!directEnabled || !property.nightlyRate) {
+  if (!directEnabled) {
     redirect(back("closed"));
+  }
+  if (!property.nightlyRate || property.nightlyRate <= 0) {
+    redirect(back("no_rate"));
   }
 
   // Check promo code or guest referral code

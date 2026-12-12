@@ -4,6 +4,7 @@
  */
 
 import { db } from "@/prisma/db";
+import { logger } from "@/lib/logger";
 
 export const WEBHOOK_EVENTS = [
   "guest.captured",
@@ -70,9 +71,15 @@ export async function dispatchWebhookEvent(
             "X-STROS-Signature": `sha256=${signature}`,
           },
           body: payload,
+          signal: AbortSignal.timeout(10_000),
         });
         status = res.status;
-      } catch {
+      } catch (err) {
+        logger.warn("webhooks", "Webhook delivery failed", {
+          endpointId: ep.id,
+          event,
+          err,
+        });
         status = 0;
       }
 

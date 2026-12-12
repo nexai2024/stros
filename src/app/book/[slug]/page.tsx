@@ -14,9 +14,12 @@ const ERROR_TEXT: Record<string, string> = {
   taken: "Those dates were just booked. Pick other dates or join the waitlist.",
   agreement: "Please review and e-sign the rental agreement before booking.",
   closed: "Direct booking is currently turned off for this property.",
+  no_rate: "Nightly pricing is not set for this property yet. Please request dates from the host.",
   unavailable: "This property is not available.",
   cancelled: "Payment was cancelled. No charge was made.",
 };
+
+export const dynamic = "force-dynamic";
 
 export default async function PropertyDirectBookingPage({
   params,
@@ -47,12 +50,12 @@ export default async function PropertyDirectBookingPage({
   ]);
 
   const brandColor = wifiPage?.brandColor ?? "#2563eb";
-  const isEnabled =
+  const isTurnedOn =
     property.isActive &&
-    (property.directBookingEnabled || Boolean(wifiPage?.directBookingEnabled)) &&
-    Boolean(property.nightlyRate);
+    (property.directBookingEnabled || Boolean(wifiPage?.directBookingEnabled));
+  const hasRate = Boolean(property.nightlyRate && property.nightlyRate > 0);
 
-  if (!isEnabled) {
+  if (!isTurnedOn || !hasRate) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80 text-slate-900 flex flex-col items-center justify-center px-4 py-12">
         <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-slate-900/5">
@@ -62,11 +65,14 @@ export default async function PropertyDirectBookingPage({
             </svg>
           </div>
           <h1 className="text-xl font-bold text-slate-900">
-            Direct booking is currently turned off
+            {!isTurnedOn
+              ? "Direct booking is currently turned off"
+              : "Direct booking pricing is not set yet"}
           </h1>
           <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-            {property.name} is not accepting instant direct bookings right now.
-            You can still send a stay inquiry directly to the host.
+            {!isTurnedOn
+              ? `${property.name} is not accepting instant direct bookings right now. You can still send a stay inquiry directly to the host.`
+              : `Direct booking is enabled for ${property.name}, but a nightly rate has not been configured yet. You can still request your dates directly from the host.`}
           </p>
           <div className="mt-6 flex flex-col gap-2.5">
             <Link
