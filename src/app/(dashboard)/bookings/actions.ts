@@ -11,7 +11,7 @@ import {
   stripeConfigured,
 } from "@/lib/stripe";
 import { sendEmail } from "@/lib/messaging";
-import { guestUrl } from "@/lib/guest-url";
+import { resolveGuestUrl } from "@/lib/guest-url";
 import { provisionDoorCode } from "@/lib/smart-lock";
 import { notifyMatchingWaitlist } from "@/lib/ical";
 
@@ -88,7 +88,7 @@ export async function sendBalanceLinkAction(formData: FormData) {
   }).first();
   if (!property) return;
 
-  let payUrl = guestUrl(org, `/w/${property.slug}/book`);
+  let payUrl = await resolveGuestUrl(org, `/book/${property.slug}`);
   if (stripeConfigured()) {
     try {
       const session = await createDepositSession({
@@ -96,8 +96,8 @@ export async function sendBalanceLinkAction(formData: FormData) {
         amount: booking.balanceAmount,
         productName: `${property.name} — Remaining Balance`,
         customerEmail: booking.email,
-        successUrl: guestUrl(org, `/w/${property.slug}/book?paid=balance`),
-        cancelUrl: guestUrl(org, `/w/${property.slug}/book`),
+        successUrl: await resolveGuestUrl(org, `/book/${property.slug}?paid=balance`),
+        cancelUrl: await resolveGuestUrl(org, `/book/${property.slug}`),
         paymentType: "balance",
       });
       await db.orm.public.Booking.where({ id: booking.id }).update({
@@ -140,7 +140,7 @@ export async function sendSecurityDepositLinkAction(formData: FormData) {
   }).first();
   if (!property) return;
 
-  let holdUrl = guestUrl(org, `/w/${property.slug}/book`);
+  let holdUrl = await resolveGuestUrl(org, `/book/${property.slug}`);
   if (stripeConfigured()) {
     try {
       const session = await createSecurityDepositHoldSession({
@@ -148,8 +148,8 @@ export async function sendSecurityDepositLinkAction(formData: FormData) {
         amount: booking.securityDepositAmount,
         productName: `${property.name} — Refundable Security Deposit Hold`,
         customerEmail: booking.email,
-        successUrl: guestUrl(org, `/w/${property.slug}/book?hold=1`),
-        cancelUrl: guestUrl(org, `/w/${property.slug}/book`),
+        successUrl: await resolveGuestUrl(org, `/book/${property.slug}?hold=1`),
+        cancelUrl: await resolveGuestUrl(org, `/book/${property.slug}`),
       });
       holdUrl = session.url;
     } catch (err) {

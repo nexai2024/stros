@@ -6,7 +6,7 @@ import { db } from "@/prisma/db";
 import { calculateStayQuote } from "@/lib/pricing";
 import { createDepositSession, stripeConfigured } from "@/lib/stripe";
 import { sendEmail } from "@/lib/messaging";
-import { guestUrl } from "@/lib/guest-url";
+import { resolveGuestUrl } from "@/lib/guest-url";
 
 const ALLOWED = ["new", "contacted", "booked", "declined"];
 
@@ -138,7 +138,7 @@ export async function sendQuickQuoteAction(formData: FormData) {
     status: "pending_deposit",
   });
 
-  let payUrl = guestUrl(org, `/w/${property.slug}/book`);
+  let payUrl = await resolveGuestUrl(org, `/book/${property.slug}`);
   if (stripeConfigured()) {
     try {
       const session = await createDepositSession({
@@ -146,8 +146,8 @@ export async function sendQuickQuoteAction(formData: FormData) {
         amount: quote.depositAmount,
         productName: `${property.name} (${quote.nights} nights — ${depositPct}% deposit)`,
         customerEmail: inquiry.email,
-        successUrl: guestUrl(org, `/w/${property.slug}/book?paid=1`),
-        cancelUrl: guestUrl(org, `/w/${property.slug}/book`),
+        successUrl: await resolveGuestUrl(org, `/book/${property.slug}?paid=1`),
+        cancelUrl: await resolveGuestUrl(org, `/book/${property.slug}`),
       });
       await db.orm.public.Booking.where({ id: booking.id }).update({
         stripeSessionId: session.id,

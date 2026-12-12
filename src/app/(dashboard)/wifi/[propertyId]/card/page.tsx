@@ -3,6 +3,7 @@ import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { generateQrDataUrl } from "@/lib/qr";
+import { resolveGuestUrl } from "@/lib/guest-url";
 import { PrintButton } from "@/components/print-button";
 
 const THEMES = {
@@ -62,8 +63,7 @@ export default async function WifiCardPage({
           : "modern");
   const styles = THEMES[activeTheme];
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  const captureUrl = `${appUrl}/w/${property.slug}`;
+  const captureUrl = await resolveGuestUrl(org, `/w/${property.slug}`);
   const qrDataUrl = await generateQrDataUrl(captureUrl);
 
   const nativeWifiQr =

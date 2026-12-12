@@ -9,17 +9,13 @@ import { headers } from "next/headers";
 import { Pool } from "pg";
 import { cache } from "react";
 import { db } from "@/prisma/db";
+import { getEnvAppUrl } from "@/lib/app-url";
 
 const SESSION_TTL_DAYS = 30;
 const RESET_TTL_SECONDS = 60 * 60; // 1 hour
 
 export function appUrl() {
-  return (
-    process.env.BETTER_AUTH_URL ??
-    process.env.NEXT_PUBLIC_APP_URL ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "http://localhost:3000"
-  );
+  return getEnvAppUrl();
 }
 
 // Singleton pg.Pool — avoids leaking connections during Next.js hot reload in dev.

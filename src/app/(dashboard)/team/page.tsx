@@ -1,6 +1,6 @@
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/prisma/db";
-import { appBaseUrl } from "@/lib/guest-token";
+import { getRequestAppUrl } from "@/lib/app-url";
 import {
   cancelInviteAction,
   inviteMemberAction,
@@ -26,6 +26,7 @@ export default async function TeamPage() {
     members.map((m) => db.orm.public.User.where({ id: m.userId }).first())
   );
 
+  const origin = await getRequestAppUrl();
   const pending = invites.filter((i) => !i.acceptedAt && i.expiresAt > new Date());
 
   return (
@@ -126,7 +127,7 @@ export default async function TeamPage() {
                       {new Date(invite.expiresAt).toLocaleDateString()}
                     </p>
                     <p className="mt-1 text-xs text-zinc-400 break-all">
-                      {appBaseUrl()}/join/{invite.token}
+                      {origin}/join/{invite.token}
                     </p>
                   </div>
                   <form action={cancelInviteAction}>

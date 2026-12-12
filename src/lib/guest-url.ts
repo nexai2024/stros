@@ -1,17 +1,27 @@
 /**
  * Build guest-page URLs. When the workspace has a white-label domain, all
- * QR codes, emails and links use it. Otherwise they use the app URL.
+ * QR codes, emails and links use it. Otherwise they use the live request origin
+ * (in server components/actions) or the configured app URL.
  */
 
-export function orgGuestBaseUrl(org: { customDomain: string | null }): string {
-  const domain = org.customDomain?.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
-  if (domain) return `https://${domain}`;
+import { getEnvAppUrl, getRequestAppUrl } from "@/lib/app-url";
 
-  return (
-    process.env.NEXT_PUBLIC_APP_URL ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "http://localhost:3000"
-  );
+function customDomainOrigin(org: { customDomain: string | null }): string | null {
+  const domain = org.customDomain
+    ?.trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/+$/, "");
+  return domain ? `https://${domain}` : null;
+}
+
+export function orgGuestBaseUrl(org: { customDomain: string | null }): string {
+  return customDomainOrigin(org) ?? getEnvAppUrl();
+}
+
+export async function resolveOrgGuestBaseUrl(org: {
+  customDomain: string | null;
+}): Promise<string> {
+  return customDomainOrigin(org) ?? (await getRequestAppUrl());
 }
 
 export function guestUrl(
@@ -19,6 +29,14 @@ export function guestUrl(
   path: string
 ): string {
   return `${orgGuestBaseUrl(org)}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export async function resolveGuestUrl(
+  org: { customDomain: string | null },
+  path: string
+): Promise<string> {
+  const base = await resolveOrgGuestBaseUrl(org);
+  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 /** Basic domain check: one or more labels, a dot, and a 2+ letter TLD. */

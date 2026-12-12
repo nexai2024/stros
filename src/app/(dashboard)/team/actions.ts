@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { sendEmail } from "@/lib/messaging";
-import { appBaseUrl } from "@/lib/guest-token";
+import { getRequestAppUrl } from "@/lib/app-url";
 
 const ROLES = ["cohost", "cleaner"];
 
@@ -43,7 +43,7 @@ export async function inviteMemberAction(formData: FormData) {
     expiresAt,
   });
 
-  const link = `${appBaseUrl()}/join/${token}`;
+  const link = `${await getRequestAppUrl()}/join/${token}`;
   try {
     await sendEmail({
       to: email,

@@ -3,7 +3,7 @@ import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { generateQrDataUrl } from "@/lib/qr";
-import { guestUrl } from "@/lib/guest-url";
+import { resolveGuestUrl } from "@/lib/guest-url";
 import { PrintButton } from "@/components/print-button";
 
 export default async function WifiPrintSheetPage({
@@ -25,7 +25,7 @@ export default async function WifiPrintSheetPage({
   }).first();
   if (!wifiPage) notFound();
 
-  const captureUrl = guestUrl(org, `/w/${property.slug}`);
+  const captureUrl = await resolveGuestUrl(org, `/w/${property.slug}`);
   const qrDataUrl = await generateQrDataUrl(captureUrl);
 
   return (

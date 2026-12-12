@@ -1,10 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/prisma/db";
 import { stripeConfigured, createDepositSession } from "@/lib/stripe";
-import { guestUrl } from "@/lib/guest-url";
+import { resolveGuestUrl } from "@/lib/guest-url";
 import { calculateStayQuote, type PromoInput } from "@/lib/pricing";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -200,7 +201,7 @@ export async function createBookingAction(formData: FormData) {
   const org = await db.orm.public.Organization.where({
     id: property.organizationId,
   }).first();
-  const base = guestUrl(org ?? { customDomain: null }, returnBase);
+  const base = await resolveGuestUrl(org ?? { customDomain: null }, returnBase);
 
   let checkoutUrl: string | null = null;
   if (stripeConfigured()) {
@@ -222,6 +223,9 @@ export async function createBookingAction(formData: FormData) {
     }
   }
 
+  revalidatePath("/calendar");
+  revalidatePath("/bookings");
+  revalidatePath(`/book/${property.slug}`);
   redirect(checkoutUrl ?? `${base}?manual=1`);
 }
 

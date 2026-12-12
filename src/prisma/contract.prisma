@@ -524,3 +524,22 @@ model SeasonalRate {
   minNights   Int?
   createdAt   DateTime @default(now()) @onCreate(now())
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PRODUCT — live-data product roadmap kanban
+// ═══════════════════════════════════════════════════════════════════════════
+
+model RoadmapItem {
+  id             String   @id @onCreate(cuid(2))
+  organizationId String
+  title          String
+  description    String?
+  status         String   @default("backlog") // backlog | planned | in_progress | shipped
+  priority       String   @default("medium")  // low | medium | high
+  category       String   @default("growth")  // growth | booking | guest_ux | ops | integrations
+  votes          Int      @default(1)
+  metricKey      String?  // optional live DB telemetry key
+  position       Int      @default(0)
+  createdAt      DateTime @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}

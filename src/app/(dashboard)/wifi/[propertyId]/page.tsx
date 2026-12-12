@@ -3,7 +3,7 @@ import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { generateQrDataUrl } from "@/lib/qr";
-import { guestUrl } from "@/lib/guest-url";
+import { resolveOrgGuestBaseUrl } from "@/lib/guest-url";
 import { CopyButton } from "@/components/copy-button";
 import {
   updateWifiPageAction,
@@ -36,10 +36,11 @@ export default async function WifiManagePage({
 
   if (!wifiPage) notFound();
 
-  const captureUrl = guestUrl(org, `/w/${property.slug}`);
-  const inquiryUrl = guestUrl(org, `/w/${property.slug}/repeat-stay`);
-  const guideUrl = guestUrl(org, `/w/${property.slug}/guide`);
-  const bookingUrl = guestUrl(org, `/w/${property.slug}/book`);
+  const baseOrigin = await resolveOrgGuestBaseUrl(org);
+  const captureUrl = `${baseOrigin}/w/${property.slug}`;
+  const inquiryUrl = `${baseOrigin}/w/${property.slug}/repeat-stay`;
+  const guideUrl = `${baseOrigin}/w/${property.slug}/guide`;
+  const bookingUrl = `${baseOrigin}/book/${property.slug}`;
   const qrDataUrl = await generateQrDataUrl(captureUrl);
 
   const [scanTotals, conversionTotals] = await Promise.all([

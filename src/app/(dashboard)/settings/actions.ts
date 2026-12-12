@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { appUrl, getCurrentUser, requireOwner } from "@/lib/auth";
+import { getCurrentUser, requireOwner } from "@/lib/auth";
+import { getRequestAppUrl } from "@/lib/app-url";
 import { db } from "@/prisma/db";
 import { uniqueSlug } from "@/lib/slugify";
 import { isValidDomain } from "@/lib/guest-url";
@@ -193,13 +194,14 @@ export async function startSubscriptionAction(formData: FormData) {
     organizationId: org.id,
   }).aggregate((a) => ({ count: a.count() }));
 
+  const origin = await getRequestAppUrl();
   const session = await createSubscriptionCheckout({
     organizationId: org.id,
     customerEmail: user.email,
     propertyCount: propAgg.count,
     plan,
-    successUrl: `${appUrl()}/settings?saved=1`,
-    cancelUrl: `${appUrl()}/settings`,
+    successUrl: `${origin}/settings?saved=1`,
+    cancelUrl: `${origin}/settings`,
   });
 
   redirect(session.url);
@@ -211,9 +213,10 @@ export async function openBillingPortalAction() {
     redirect("/settings?error=billing_unconfigured");
   }
 
+  const origin = await getRequestAppUrl();
   const portal = await createBillingPortalSession({
     customerId: org.stripeCustomerId,
-    returnUrl: `${appUrl()}/settings`,
+    returnUrl: `${origin}/settings`,
   });
 
   redirect(portal.url);

@@ -1,6 +1,6 @@
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/prisma/db";
-import { guestUrl } from "@/lib/guest-url";
+import { resolveOrgGuestBaseUrl } from "@/lib/guest-url";
 import {
   loadDemoDataAction,
   openBillingPortalAction,
@@ -33,8 +33,7 @@ export default async function SettingsPage({
     db.orm.public.Property.where({ organizationId: org.id }).first(),
   ]);
 
-  const examplePath = firstProperty ? `/w/${firstProperty.slug}` : "/w/your-property";
-  const baseUrl = guestUrl(org, examplePath).replace(examplePath, "");
+  const baseUrl = await resolveOrgGuestBaseUrl(org);
 
   return (
     <div className="max-w-2xl">

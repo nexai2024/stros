@@ -8,8 +8,8 @@ import { sendSms } from "@/lib/sms";
 import {
   ensureUnsubscribeToken,
   unsubscribeUrl,
-  appBaseUrl,
 } from "@/lib/guest-token";
+import { resolveOrgGuestBaseUrl } from "@/lib/guest-url";
 import { startOfUtcDay } from "@/lib/occupancy";
 
 function escapeHtml(value: string) {
@@ -79,6 +79,7 @@ export async function sendGapOfferAction(formData: FormData) {
   const guests = await db.orm.public.Guest.where({ organizationId: org.id }).all();
   const recipients = guests.filter((g) => !g.optOutAt).slice(0, 200);
 
+  const baseOrigin = await resolveOrgGuestBaseUrl(org);
   let sent = 0;
   let failed = 0;
   const dateLabel = `${formatDay(start)} to ${formatDay(end)}`;
@@ -95,7 +96,7 @@ export async function sendGapOfferAction(formData: FormData) {
           <p><strong>${dateLabel}</strong> is open at <strong>${escapeHtml(property.name)}</strong>. Past guests get first pick.</p>
           <div style="white-space:pre-wrap">${escapeHtml(message)}</div>
           <p style="margin:24px 0">
-            <a href="${appBaseUrl()}/w/${property.slug}/repeat-stay?email=${encodeURIComponent(guest.email)}" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Request ${dateLabel}</a>
+            <a href="${baseOrigin}/w/${property.slug}/repeat-stay?email=${encodeURIComponent(guest.email)}" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Request ${dateLabel}</a>
           </p>
           <p style="color:#64748b;font-size:12px;margin-top:32px">
             You get this email because you stayed with us.
@@ -119,7 +120,7 @@ export async function sendGapOfferAction(formData: FormData) {
     if ((channel === "sms" || channel === "both") && guest.phone) {
       const smsRes = await sendSms({
         to: guest.phone,
-        body: `${property.name}: ${dateLabel} just opened! ${message.slice(0, 160)} ${appBaseUrl()}/w/${property.slug}/book`,
+        body: `${property.name}: ${dateLabel} just opened! ${message.slice(0, 160)} ${baseOrigin}/book/${property.slug}`,
         organizationId: org.id,
         guestId: guest.id,
         sourceModule: "gap-offer-sms",

@@ -26,8 +26,6 @@ export default async function PropertiesPage() {
     })
   );
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
-
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -106,7 +104,7 @@ export default async function PropertiesPage() {
                     QR code
                   </Link>
                   <a
-                    href={`${appUrl}/w/${p.slug}`}
+                    href={`/w/${p.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
@@ -115,7 +113,7 @@ export default async function PropertiesPage() {
                   </a>
                   {p.directBookingEnabled && (
                     <a
-                      href={`${appUrl}/book/${p.slug}`}
+                      href={`/book/${p.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"

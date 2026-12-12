@@ -12,6 +12,7 @@ import {
   togglePropertyActiveAction,
 } from "./actions";
 import { CopyButton } from "@/components/copy-button";
+import { resolveOrgGuestBaseUrl } from "@/lib/guest-url";
 
 const inputClass =
   "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
@@ -42,8 +43,9 @@ export default async function PropertyDetailPage({
       .all(),
   ]);
 
-  const wifiCaptureUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/w/${property.slug}`;
-  const bookingPageUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/book/${property.slug}`;
+  const baseOrigin = await resolveOrgGuestBaseUrl(org);
+  const wifiCaptureUrl = `${baseOrigin}/w/${property.slug}`;
+  const bookingPageUrl = `${baseOrigin}/book/${property.slug}`;
   const directBookingOn =
     property.directBookingEnabled || Boolean(wifiPage?.directBookingEnabled);
 

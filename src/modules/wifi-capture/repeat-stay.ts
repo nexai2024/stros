@@ -9,12 +9,10 @@ import { db } from "@/prisma/db";
 import { sendEmail } from "@/lib/messaging";
 import { sendSms, smsConfigured } from "@/lib/sms";
 
+import { getEnvAppUrl } from "@/lib/app-url";
+
 export function appUrl() {
-  return (
-    process.env.NEXT_PUBLIC_APP_URL ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "http://localhost:3000"
-  );
+  return getEnvAppUrl();
 }
 
 export async function getHostEmail(organizationId: string) {

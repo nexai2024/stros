@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4ff0a7011b6364a3bbed2309917cc079156a4d21735de1236e1bc79d6c76487a'>;
+  StorageHashBase<'300a01ce988d96197dfcc6f82a0abc7d5ddf10b99479c8ce5843a145293dfdc4'>;
 export type ExecutionHash =
-  ExecutionHashBase<'e6325b34820c16d29449683a92a0b7813fd4875f0e7e94d3f6cdf4dfea45dae8'>;
+  ExecutionHashBase<'b429c4a4a02d4df8cf9415e44c5b69a69edd0410f5ff802594c3d680e21be3b0'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -541,6 +541,21 @@ export namespace Models {
     status: FieldOutputTypes['public']['ReviewFeedback']['status'];
     readonly [RelationKeys]?: never;
   };
+  export type public_RoadmapItem = {
+    category: FieldOutputTypes['public']['RoadmapItem']['category'];
+    createdAt: FieldOutputTypes['public']['RoadmapItem']['createdAt'];
+    description: FieldOutputTypes['public']['RoadmapItem']['description'];
+    id: FieldOutputTypes['public']['RoadmapItem']['id'];
+    metricKey: FieldOutputTypes['public']['RoadmapItem']['metricKey'];
+    organizationId: FieldOutputTypes['public']['RoadmapItem']['organizationId'];
+    position: FieldOutputTypes['public']['RoadmapItem']['position'];
+    priority: FieldOutputTypes['public']['RoadmapItem']['priority'];
+    status: FieldOutputTypes['public']['RoadmapItem']['status'];
+    title: FieldOutputTypes['public']['RoadmapItem']['title'];
+    updatedAt: FieldOutputTypes['public']['RoadmapItem']['updatedAt'];
+    votes: FieldOutputTypes['public']['RoadmapItem']['votes'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_SeasonalRate = {
     createdAt: FieldOutputTypes['public']['SeasonalRate']['createdAt'];
     endDate: FieldOutputTypes['public']['SeasonalRate']['endDate'];
@@ -757,6 +772,7 @@ export declare const models: {
     Property: Models.public_Property;
     RepeatInquiry: Models.public_RepeatInquiry;
     ReviewFeedback: Models.public_ReviewFeedback;
+    RoadmapItem: Models.public_RoadmapItem;
     SeasonalRate: Models.public_SeasonalRate;
     Session: Models.public_Session;
     Stay: Models.public_Stay;
@@ -2315,6 +2331,109 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly RoadmapItem: {
+              columns: {
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'growth'>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly metricKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly organizationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly priority: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'medium'>;
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'backlog'>;
+                  };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly votes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly SeasonalRate: {
               columns: {
                 readonly createdAt: {
@@ -3672,6 +3791,10 @@ type ContractBase = Omit<
     readonly ReviewFeedback: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ReviewFeedback';
+    };
+    readonly RoadmapItem: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RoadmapItem';
     };
     readonly SeasonalRate: {
       readonly namespace: 'public' & NamespaceId;
@@ -5099,6 +5222,85 @@ type ContractBase = Omit<
                 readonly resolutionNotes: { readonly column: 'resolutionNotes' };
                 readonly resolvedAt: { readonly column: 'resolvedAt' };
                 readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+          readonly RoadmapItem: {
+            readonly fields: {
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly metricKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly organizationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly priority: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly votes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'RoadmapItem';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly category: { readonly column: 'category' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly id: { readonly column: 'id' };
+                readonly metricKey: { readonly column: 'metricKey' };
+                readonly organizationId: { readonly column: 'organizationId' };
+                readonly position: { readonly column: 'position' };
+                readonly priority: { readonly column: 'priority' };
+                readonly status: { readonly column: 'status' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly votes: { readonly column: 'votes' };
               };
             };
           };
@@ -6653,6 +6855,43 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'ReviewFeedback';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'RoadmapItem';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RoadmapItem';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'RoadmapItem';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

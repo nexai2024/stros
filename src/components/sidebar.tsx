@@ -53,6 +53,7 @@ const MODULE_NAV: NavItem[] = [
 ];
 
 const WORKSPACE_NAV: NavItem[] = [
+  { href: "/roadmap", label: "Roadmap", icon: "tasks" },
   { href: "/team", label: "Team", icon: "team" },
   { href: "/webhooks", label: "Webhooks", icon: "settings" },
   { href: "/settings", label: "Settings", icon: "settings" },

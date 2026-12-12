@@ -7,7 +7,7 @@ import { generateQrDataUrl } from "@/lib/qr";
 import { dispatchWebhookEvent } from "@/lib/webhooks";
 import { sendSms } from "@/lib/sms";
 import { createUpsellSession, stripeConfigured } from "@/lib/stripe";
-import { guestUrl } from "@/lib/guest-url";
+import { resolveGuestUrl } from "@/lib/guest-url";
 import { redirect } from "next/navigation";
 
 export interface CaptureResult {
@@ -293,7 +293,7 @@ export async function buyUpsellAction(formData: FormData) {
     status: "pending",
   });
 
-  const base = guestUrl(org ?? { customDomain: null }, `/w/${slug}`);
+  const base = await resolveGuestUrl(org ?? { customDomain: null }, `/w/${slug}`);
   if (stripeConfigured()) {
     try {
       const session = await createUpsellSession({

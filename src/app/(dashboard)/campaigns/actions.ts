@@ -6,6 +6,7 @@ import { db } from "@/prisma/db";
 import { sendEmail } from "@/lib/messaging";
 import { sendSms } from "@/lib/sms";
 import { ensureUnsubscribeToken, unsubscribeUrl } from "@/lib/guest-token";
+import { resolveOrgGuestBaseUrl } from "@/lib/guest-url";
 
 function escapeHtml(value: string) {
   return value
@@ -67,6 +68,7 @@ export async function sendCampaignAction(formData: FormData) {
     })
     .slice(0, 200);
 
+  const baseOrigin = await resolveOrgGuestBaseUrl(org);
   let sent = 0;
   let failed = 0;
 
@@ -81,7 +83,7 @@ export async function sendCampaignAction(formData: FormData) {
           <p>Hi ${escapeHtml(firstName)},</p>
           <div style="white-space:pre-wrap">${escapeHtml(message)}</div>
           <p style="margin:24px 0">
-            <a href="${process.env.NEXT_PUBLIC_APP_URL ?? ""}/w/${property.slug}/repeat-stay" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Check dates at ${escapeHtml(property.name)}</a>
+            <a href="${baseOrigin}/w/${property.slug}/repeat-stay" style="display:inline-block;background:#2563eb;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Check dates at ${escapeHtml(property.name)}</a>
           </p>
           <p style="color:#64748b;font-size:12px;margin-top:32px">
             You get this email because you stayed with us.
@@ -105,7 +107,7 @@ export async function sendCampaignAction(formData: FormData) {
     if ((channel === "sms" || channel === "both") && guest.phone) {
       const smsRes = await sendSms({
         to: guest.phone,
-        body: `${property.name}: Hi ${firstName}! ${message.slice(0, 200)} ${process.env.NEXT_PUBLIC_APP_URL ?? ""}/w/${property.slug}/repeat-stay`,
+        body: `${property.name}: Hi ${firstName}! ${message.slice(0, 200)} ${baseOrigin}/w/${property.slug}/repeat-stay`,
         organizationId: org.id,
         guestId: guest.id,
         sourceModule: "campaign-sms",
