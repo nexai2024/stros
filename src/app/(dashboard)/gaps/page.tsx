@@ -195,6 +195,37 @@ export default async function GapsPage({
                 </select>
               </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-zinc-700 mb-1">
+                    Discount percent (optional)
+                  </label>
+                  <input
+                    name="discountPercent"
+                    type="number"
+                    min={0}
+                    max={40}
+                    defaultValue={0}
+                    className={inputClass}
+                  />
+                  <p className="mt-1 text-xs text-slate-400">
+                    Above 0 makes a one-off promo code for this offer.
+                  </p>
+                </div>
+                <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 sm:mt-6">
+                  <input
+                    type="checkbox"
+                    name="bookingLink"
+                    value="1"
+                    defaultChecked
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600"
+                  />
+                  <span className="text-sm text-slate-700 leading-snug">
+                    Add the booking link and the code to each message.
+                  </span>
+                </label>
+              </div>
+
               <div>
                 <label className="block text-sm font-medium text-zinc-700 mb-1">
                   Subject

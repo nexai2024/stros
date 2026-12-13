@@ -4,6 +4,8 @@ import { sendEmail } from "@/lib/messaging";
 import { appUrl } from "@/modules/wifi-capture/repeat-stay";
 import { ensureUnsubscribeToken, unsubscribeUrl } from "@/lib/guest-token";
 import { plainTextToHtml, renderTemplate } from "@/lib/templates";
+import { guestBrandColor } from "@/lib/brand";
+import { emailFooter, emailHeader } from "@/lib/email-brand";
 
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -36,6 +38,7 @@ export async function GET(req: NextRequest) {
       continue;
     }
 
+    const brandColor = guestBrandColor(wifiPage.brandColor);
     const token = await ensureUnsubscribeToken(guest.id);
     const optOutUrl = token ? unsubscribeUrl(token) : `${appUrl()}/u/none`;
     const inquiryUrl = `${appUrl()}/w/${property.slug}/repeat-stay`;
@@ -64,7 +67,7 @@ export async function GET(req: NextRequest) {
             subject: renderTemplate(custom.subject, templateCtx),
             html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
               ${plainTextToHtml(renderTemplate(custom.body, templateCtx))}
-              <p style="margin:24px 0"><a href="${rebookLink}" style="display:inline-block;background:${wifiPage.brandColor};color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">${wifiPage.rebookingLabel}</a></p>
+              <p style="margin:24px 0"><a href="${rebookLink}" style="display:inline-block;background:${brandColor};color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:600">${wifiPage.rebookingLabel}</a></p>
               ${footer(optOutUrl, property.name)}
             </div>`,
           }
@@ -73,17 +76,21 @@ export async function GET(req: NextRequest) {
             propertyName: property.name,
             rebookLink,
             rebookingLabel: wifiPage.rebookingLabel,
-            brandColor: wifiPage.brandColor,
+            brandColor,
             reviewUrl,
             guideUrl,
             discountPercent: wifiPage.discountPercent,
             optOutUrl,
           });
 
+    // Same mark guests saw on the guest page, then the small print.
+    const baseUrl = appUrl();
+    const brandedHtml = `<div style="max-width:520px;margin:0 auto">${emailHeader(baseUrl)}${email.html}${emailFooter(baseUrl)}</div>`;
+
     const result = await sendEmail({
       to: guest.email,
       subject: email.subject,
-      html: email.html,
+      html: brandedHtml,
       organizationId: property.organizationId,
       guestId: guest.id,
       sourceModule: "wifi-capture",

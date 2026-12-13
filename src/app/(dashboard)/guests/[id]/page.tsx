@@ -3,18 +3,31 @@ import { notFound } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import {
+  askForReviewAction,
   generateGuestReferralCodeAction,
   sendDirectGuestMessageAction,
+  sendRepeatDiscountAction,
   updateGuestCrmAction,
 } from "./actions";
 
+const TOOL_NOTICE: Record<string, string> = {
+  review: "Review request sent. It is in the message log.",
+  discount: "Discount code created and sent.",
+  noproperty: "Add a stay or a booking for this guest first, so we know the property.",
+  none: "There is no phone number or email to send to.",
+  nocontact: "This guest has no phone number or email.",
+  nocode: "Could not make a free code. Try again.",
+};
+
 export default async function GuestDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tool?: string; code?: string; channel?: string }>;
 }) {
   const { org } = await requireManager();
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
 
   const guest = await db.orm.public.Guest.where({
     id,
@@ -108,6 +121,14 @@ export default async function GuestDetailPage({
             </p>
           </div>
           <div className="flex items-center gap-2">
+            {(guest.tags ?? []).map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+              >
+                {tag}
+              </span>
+            ))}
             {guest.optOutAt ? (
               <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
                 Opted out
@@ -121,6 +142,70 @@ export default async function GuestDetailPage({
               LTV: ${Math.round(ltvCents / 100).toLocaleString()}
             </span>
           </div>
+        </div>
+      </div>
+
+      {query.tool && TOOL_NOTICE[query.tool] && (
+        <p className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+          {TOOL_NOTICE[query.tool]}
+          {query.tool === "discount" && query.code ? (
+            <span className="ml-2 font-mono font-bold">{query.code}</span>
+          ) : null}
+          {query.tool === "discount" && query.channel === "email" ? (
+            <span className="ml-2 text-blue-700">(sent by email)</span>
+          ) : null}
+        </p>
+      )}
+
+      {/* Two guest tools: review ask and repeat discount. */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <h2 className="text-base font-semibold text-slate-900 mb-1">
+          Guest tools
+        </h2>
+        <p className="text-xs text-slate-500 mb-4">
+          Send one message in two taps. SMS goes first when the guest has a
+          phone; email is the fallback.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <form action={askForReviewAction} className="space-y-2">
+            <input type="hidden" name="guestId" value={guest.id} />
+            <p className="text-sm font-medium text-slate-900">Ask for a review</p>
+            <p className="text-xs text-slate-500">
+              Sends the review page link for the latest property.
+            </p>
+            <button
+              type="submit"
+              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+            >
+              Ask for a review
+            </button>
+          </form>
+
+          <form action={sendRepeatDiscountAction} className="space-y-2">
+            <input type="hidden" name="guestId" value={guest.id} />
+            <p className="text-sm font-medium text-slate-900">Repeat discount</p>
+            <div className="flex items-center gap-2">
+              <input
+                name="percent"
+                type="number"
+                min={1}
+                max={50}
+                defaultValue={10}
+                className="w-20 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+              />
+              <span className="text-sm text-slate-500">% off</span>
+            </div>
+            <p className="text-xs text-slate-500">
+              Makes a code that ends in 60 days, then sends the booking link.
+            </p>
+            <button
+              type="submit"
+              className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
+            >
+              Send code
+            </button>
+          </form>
         </div>
       </div>
 

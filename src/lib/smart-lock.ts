@@ -37,7 +37,7 @@ export async function provisionDoorCode({
         },
         body: JSON.stringify({
           device_id: deviceId,
-          name: `STR OS: ${guestName}`.slice(0, 60),
+          name: `Roomkey: ${guestName}`.slice(0, 60),
           code,
           starts_at: startsAt.toISOString(),
           ends_at: endsAt.toISOString(),

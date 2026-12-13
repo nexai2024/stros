@@ -1,5 +1,5 @@
 /**
- * Structured logger for STR OS.
+ * Structured logger for Roomkey.
  * Emits single-line JSON in production (friendly to Vercel / Cloudflare / Datadog)
  * and readable output in development, while redacting secrets and sensitive fields.
  */

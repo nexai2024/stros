@@ -1,6 +1,6 @@
 /**
  * Signed outbound webhooks (Zapier / Make / custom integrations).
- * Signs every payload with HMAC-SHA256 in the `X-STROS-Signature` header.
+ * Signs every payload with HMAC-SHA256 in the `X-Roomkey-Signature` header.
  */
 
 import { db } from "@/prisma/db";
@@ -67,8 +67,8 @@ export async function dispatchWebhookEvent(
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "X-STROS-Event": event,
-            "X-STROS-Signature": `sha256=${signature}`,
+            "X-Roomkey-Event": event,
+            "X-Roomkey-Signature": `sha256=${signature}`,
           },
           body: payload,
           signal: AbortSignal.timeout(10_000),

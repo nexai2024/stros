@@ -1,5 +1,5 @@
 /**
- * Better Auth server configuration and app-level session/role helpers for STR OS.
+ * Better Auth server configuration and app-level session/role helpers for Roomkey.
  */
 
 import { dash } from "@better-auth/infra";
@@ -51,7 +51,7 @@ async function sendPasswordResetEmail(email: string, token: string) {
   const resend = new Resend(apiKey);
 
   await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL ?? "noreply@mail.stros.app",
+    from: process.env.RESEND_FROM_EMAIL ?? "noreply@mail.roomkey.app",
     to: email,
     subject: "Reset your password",
     html: `

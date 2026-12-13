@@ -19,7 +19,7 @@ export interface SendEmailOptions {
 }
 
 export async function sendEmail(opts: SendEmailOptions) {
-  const from = process.env.RESEND_FROM_EMAIL ?? "noreply@mail.stros.app";
+  const from = process.env.RESEND_FROM_EMAIL ?? "noreply@mail.roomkey.app";
 
   let externalId: string | undefined;
   let status: "sent" | "failed" = "failed";

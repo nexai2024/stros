@@ -39,6 +39,7 @@ export default async function WifiManagePage({
   const baseOrigin = await resolveOrgGuestBaseUrl(org);
   const captureUrl = `${baseOrigin}/w/${property.slug}`;
   const inquiryUrl = `${baseOrigin}/w/${property.slug}/repeat-stay`;
+  const welcomeUrl = `${baseOrigin}/w/${property.slug}/welcome`;
   const guideUrl = `${baseOrigin}/w/${property.slug}/guide`;
   const bookingUrl = `${baseOrigin}/book/${property.slug}`;
   const qrDataUrl = await generateQrDataUrl(captureUrl);
@@ -276,6 +277,33 @@ It takes 20 seconds, and the same card has our local tips.`;
               className="min-w-0 flex-1 rounded-lg border border-zinc-200 px-2 py-1.5 text-xs text-zinc-500"
             />
             <CopyButton text={captureUrl} label="Copy link" />
+          </div>
+
+          {/* Digital welcome card: send it in the check-in message. */}
+          <div className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-left">
+            <p className="text-xs font-semibold text-slate-800">
+              Digital welcome card
+            </p>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+              Check-in time, house rules and the guide in one link. It does not
+              show the Wi-Fi password.
+            </p>
+            <div className="mt-2 flex w-full items-center gap-2">
+              <input
+                readOnly
+                value={welcomeUrl}
+                className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-500"
+              />
+              <CopyButton text={welcomeUrl} label="Copy" />
+            </div>
+            <a
+              href={welcomeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block text-xs font-semibold text-blue-600 hover:underline"
+            >
+              Open the welcome card ↗
+            </a>
           </div>
           <form action={sendTestEmailAction} className="mt-2 w-full">
             <input type="hidden" name="propertyId" value={property.id} />

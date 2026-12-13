@@ -1,9 +1,11 @@
 import { requireMembership } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import Link from "next/link";
+import { TaskPhotoForm } from "@/components/task-photo-form";
 import {
   createTaskAction,
   deleteTaskAction,
+  removeTaskPhotoAction,
   resetTurnoverAction,
   submitCleanerReportAction,
   toggleTaskAction,
@@ -164,14 +166,37 @@ export default async function TasksPage() {
                             )}
 
                             {task.photoUrl && (
-                              <a
-                                href={task.photoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="mt-1 inline-block text-xs font-semibold text-blue-600 hover:underline"
-                              >
-                                View cleaner proof photo →
-                              </a>
+                              <div className="mt-2 flex items-center gap-2.5">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                  src={task.photoUrl}
+                                  alt={`Proof photo for ${task.title}`}
+                                  className="h-14 w-14 rounded-lg border border-slate-200 object-cover"
+                                />
+                                <div className="text-xs">
+                                  <a
+                                    href={task.photoUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-semibold text-blue-600 hover:underline"
+                                  >
+                                    Open proof photo
+                                  </a>
+                                  <form action={removeTaskPhotoAction}>
+                                    <input type="hidden" name="taskId" value={task.id} />
+                                    <button
+                                      type="submit"
+                                      className="text-slate-400 hover:text-red-600"
+                                    >
+                                      Remove
+                                    </button>
+                                  </form>
+                                </div>
+                              </div>
+                            )}
+
+                            {task.status !== "done" && (
+                              <TaskPhotoForm taskId={task.id} />
                             )}
 
                             <form

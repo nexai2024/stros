@@ -2,10 +2,12 @@ import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { toggleDirectBookingAction } from "@/app/(dashboard)/properties/[id]/actions";
 import Link from "next/link";
+import { CopyButton } from "@/components/copy-button";
 import {
   cancelBookingAction,
   captureSecurityDepositAction,
   confirmBookingAction,
+  createBalancePaymentLinkAction,
   releaseSecurityDepositAction,
   sendBalanceLinkAction,
   sendSecurityDepositLinkAction,
@@ -23,8 +25,20 @@ const STATUS_STYLE: Record<string, string> = {
   cancelled: "bg-zinc-100 text-zinc-500",
 };
 
-export default async function BookingsPage() {
+const LINK_ERRORS: Record<string, string> = {
+  stripe: "Stripe is not set up. Add STRIPE_SECRET_KEY to make payment links.",
+  nothing: "This booking has no deposit or balance left to collect.",
+  missing: "That booking was not found.",
+  link: "Stripe did not return a link. Try again.",
+};
+
+export default async function BookingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ payLink?: string; bookingId?: string; kind?: string; error?: string }>;
+}) {
   const { org } = await requireManager();
+  const query = await searchParams;
 
   const bookings = await db.orm.public.Booking.where({
     organizationId: org.id,
@@ -77,6 +91,40 @@ export default async function BookingsPage() {
           </div>
         ))}
       </div>
+
+      {query.error && LINK_ERRORS[query.error] && (
+        <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {LINK_ERRORS[query.error]}
+        </p>
+      )}
+
+      {query.payLink && (() => {
+        const booking = bookings.find((b) => b.id === query.bookingId);
+        const propertyName = booking ? names.get(booking.propertyId) : null;
+        const message = booking
+          ? `Hi ${booking.name}, here is the secure link for your ${query.kind ?? "payment"}${propertyName ? ` at ${propertyName}` : ""}: ${query.payLink}\n\nThe link opens a card page. The card fee is on us.`
+          : query.payLink;
+        return (
+          <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5">
+            <h2 className="text-sm font-semibold text-emerald-950 mb-1">
+              Payment link ready. Paste it into the Airbnb chat.
+            </h2>
+            <p className="text-xs text-emerald-900/80 mb-3">
+              The link works once and takes a card payment.
+            </p>
+            <textarea
+              readOnly
+              rows={4}
+              value={message}
+              className="w-full rounded-xl border border-emerald-200 bg-white p-3 font-mono text-xs text-slate-800"
+            />
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <CopyButton text={message} label="Copy message" />
+              <CopyButton text={query.payLink} label="Copy link only" />
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Per-Property Direct Booking Pages Quick Controls */}
       {properties.length > 0 && (
@@ -251,16 +299,38 @@ export default async function BookingsPage() {
                       {b.status === "confirmed" &&
                         b.balanceAmount > 0 &&
                         !b.balancePaidAt && (
-                          <form action={sendBalanceLinkAction}>
-                            <input type="hidden" name="bookingId" value={b.id} />
-                            <button
-                              type="submit"
-                              className="text-xs font-semibold text-blue-600 hover:underline"
-                            >
-                              Email balance link
-                            </button>
-                          </form>
+                          <>
+                            <form action={sendBalanceLinkAction}>
+                              <input type="hidden" name="bookingId" value={b.id} />
+                              <button
+                                type="submit"
+                                className="text-xs font-semibold text-blue-600 hover:underline"
+                              >
+                                Email balance link
+                              </button>
+                            </form>
+                            <form action={createBalancePaymentLinkAction}>
+                              <input type="hidden" name="bookingId" value={b.id} />
+                              <button
+                                type="submit"
+                                className="text-xs font-semibold text-emerald-700 hover:underline"
+                              >
+                                Copy payment link
+                              </button>
+                            </form>
+                          </>
                         )}
+                      {b.status === "pending_deposit" && b.depositAmount > 0 && (
+                        <form action={createBalancePaymentLinkAction}>
+                          <input type="hidden" name="bookingId" value={b.id} />
+                          <button
+                            type="submit"
+                            className="text-xs font-semibold text-emerald-700 hover:underline"
+                          >
+                            Copy deposit link
+                          </button>
+                        </form>
+                      )}
                       {b.status === "confirmed" &&
                         b.securityDepositAmount > 0 &&
                         b.securityDepositStatus === "none" && (

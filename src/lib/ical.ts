@@ -2,7 +2,7 @@
  * iCal sync engine — polls Airbnb/VRBO iCal URLs, upserts Stay records,
  * auto-generates turnover tasks on new checkouts, notifies waitlisted guests
  * when cancelled dates re-open, and generates outbound `.ics` feeds for
- * confirmed STR OS direct bookings.
+ * confirmed Roomkey direct bookings.
  */
 
 import { db } from "@/prisma/db";
@@ -65,7 +65,7 @@ export async function syncPropertyIcal(propertyId: string): Promise<number> {
   if (!property?.icalUrl) return 0;
 
   const response = await fetch(property.icalUrl, {
-    headers: { "User-Agent": "STR-OS/1.0" },
+    headers: { "User-Agent": "Roomkey/1.0" },
     next: { revalidate: 0 },
   });
 
@@ -230,15 +230,15 @@ export function buildPropertyIcalFeed(
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//STR OS//Direct Bookings//EN",
+    "PRODID:-//Roomkey//Direct Bookings//EN",
     "CALSCALE:GREGORIAN",
-    `X-WR-CALNAME:${propertyName} (STR OS Direct)`,
+    `X-WR-CALNAME:${propertyName} (Roomkey Direct)`,
   ];
 
   for (const b of bookings) {
     lines.push(
       "BEGIN:VEVENT",
-      `UID:stros-booking-${b.id}@stros.app`,
+      `UID:roomkey-booking-${b.id}@roomkey.app`,
       `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
       `DTSTART;VALUE=DATE:${icsDate(new Date(b.checkIn))}`,
       `DTEND;VALUE=DATE:${icsDate(new Date(b.checkOut))}`,

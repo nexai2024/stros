@@ -5,6 +5,7 @@ import Link from "next/link";
 import { generateQrDataUrl } from "@/lib/qr";
 import { resolveGuestUrl } from "@/lib/guest-url";
 import { PrintButton } from "@/components/print-button";
+import { BrandMark } from "@/components/brand";
 
 const THEMES = {
   modern: {
@@ -122,6 +123,9 @@ export default async function WifiCardPage({
       </div>
 
       <div className={`print-card rounded-3xl p-8 sm:p-10 text-center ${styles.card}`}>
+        <div className="mb-4 flex justify-center">
+          <BrandMark className="h-12 w-12" />
+        </div>
         <p className={`text-xs font-bold uppercase tracking-widest ${styles.eyebrow}`}>
           Welcome · Guest Wi-Fi
         </p>

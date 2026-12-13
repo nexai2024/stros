@@ -10,6 +10,7 @@ import { sendEmail } from "@/lib/messaging";
 import { sendSms, smsConfigured } from "@/lib/sms";
 
 import { getEnvAppUrl } from "@/lib/app-url";
+import { emailFooter, emailHeader } from "@/lib/email-brand";
 
 export function appUrl() {
   return getEnvAppUrl();
@@ -44,8 +45,10 @@ export async function notifyHostOfInquiry(inquiry: {
   const hostEmail = await getHostEmail(inquiry.organizationId);
   if (!hostEmail) return { success: false };
 
+  const baseUrl = appUrl();
   const html = `
     <div style="font-family:sans-serif;max-width:520px;margin:0 auto;color:#111">
+      ${emailHeader(baseUrl)}
       <h2>New repeat-stay request</h2>
       <p><strong>${inquiry.name}</strong> wants to come back to <strong>${inquiry.propertyName}</strong>.</p>
       <table style="border-collapse:collapse;margin:16px 0">
@@ -56,6 +59,7 @@ export async function notifyHostOfInquiry(inquiry: {
       </table>
       ${inquiry.message ? `<p style="background:#f4f4f5;padding:12px;border-radius:8px">${inquiry.message}</p>` : ""}
       <p>Reply to this email to contact the guest. Send a Stripe invoice, Venmo or Zelle request to confirm.</p>
+      ${emailFooter(baseUrl)}
     </div>`;
 
   const emailResult = await sendEmail({

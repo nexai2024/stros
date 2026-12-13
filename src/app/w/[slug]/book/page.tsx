@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createBookingAction, joinWaitlistAction } from "./actions";
 import { stripeConfigured } from "@/lib/stripe";
+import { BrandMark } from "@/components/brand";
+import { guestBrandColor } from "@/lib/brand";
 
 const ERROR_TEXT: Record<string, string> = {
   contact: "Add your name and a valid email.",
@@ -39,10 +41,11 @@ export default async function BookPage({
     hold?: string;
     checkIn?: string;
     checkOut?: string;
+    promo?: string;
   }>;
 }) {
   const { slug } = await params;
-  const { error, paid, manual, waitlisted, hold, checkIn, checkOut } =
+  const { error, paid, manual, waitlisted, hold, checkIn, checkOut, promo } =
     await searchParams;
 
   const property = await db.orm.public.Property.where({ slug }).first();
@@ -52,6 +55,13 @@ export default async function BookPage({
     propertyId: property.id,
   }).first();
   if (!wifiPage) notFound();
+
+  const brandColor = guestBrandColor(wifiPage.brandColor);
+
+  const org = await db.orm.public.Organization.where({
+    id: property.organizationId,
+  }).first();
+  const showPoweredBy = !org?.customDomain;
 
   const open =
     (property.directBookingEnabled || wifiPage.directBookingEnabled) &&
@@ -66,6 +76,12 @@ export default async function BookPage({
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80 text-slate-900 flex flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md rounded-3xl border border-slate-200/90 bg-white p-7 shadow-xl shadow-slate-900/5">
         <div className="text-center mb-6">
+          <div className="mb-4 flex items-center justify-center gap-2">
+            <BrandMark className="h-7 w-7" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {property.name}
+            </span>
+          </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 mb-1.5">
             Book {property.name} direct
           </h1>
@@ -146,7 +162,8 @@ export default async function BookPage({
             />
             <button
               type="submit"
-              className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+              className="w-full rounded-xl py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95"
+              style={{ backgroundColor: brandColor }}
             >
               Notify me if these dates open
             </button>
@@ -159,7 +176,7 @@ export default async function BookPage({
             <Link
               href={`/w/${property.slug}/repeat-stay`}
               className="inline-block rounded-xl px-4 py-2 text-sm font-semibold text-white"
-              style={{ backgroundColor: wifiPage.brandColor }}
+              style={{ backgroundColor: brandColor }}
             >
               Request these dates
             </Link>
@@ -244,6 +261,7 @@ export default async function BookPage({
                 <input
                   name="promoCode"
                   type="text"
+                  defaultValue={(promo ?? "").toUpperCase()}
                   placeholder="Optional"
                   className={`${shell} uppercase font-mono`}
                 />
@@ -300,7 +318,7 @@ export default async function BookPage({
             <button
               type="submit"
               className="w-full rounded-xl py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
-              style={{ backgroundColor: wifiPage.brandColor }}
+              style={{ backgroundColor: brandColor }}
             >
               {stripeConfigured()
                 ? `Pay ${depositPercent}% deposit`
@@ -317,6 +335,15 @@ export default async function BookPage({
             Need the Wi-Fi password?
           </Link>
         </p>
+
+        {showPoweredBy && (
+          <p className="mt-3 text-center text-[11px] text-slate-400">
+            Powered by{" "}
+            <Link href="/" className="font-semibold text-slate-500 hover:text-slate-700">
+              Roomkey
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

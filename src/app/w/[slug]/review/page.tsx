@@ -1,6 +1,8 @@
 import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { BrandMark } from "@/components/brand";
+import { guestBrandColor } from "@/lib/brand";
 import { submitReviewAction } from "./actions";
 
 export default async function ReviewPage({
@@ -21,6 +23,13 @@ export default async function ReviewPage({
   }).first();
   if (!wifiPage) notFound();
 
+  const brandColor = guestBrandColor(wifiPage.brandColor);
+
+  const org = await db.orm.public.Organization.where({
+    id: property.organizationId,
+  }).first();
+  const showPoweredBy = !org?.customDomain;
+
   const inputClass =
     "w-full rounded-xl border border-zinc-200 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
 
@@ -31,11 +40,11 @@ export default async function ReviewPage({
     >
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div
-            className="inline-flex h-14 w-14 items-center justify-center rounded-2xl text-2xl mb-4"
-            style={{ backgroundColor: `${wifiPage.brandColor}20` }}
-          >
-            ⭐
+          <div className="mb-4 flex items-center justify-center gap-2">
+            <BrandMark className="h-7 w-7" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {property.name}
+            </span>
           </div>
           <h1 className="text-2xl font-bold text-zinc-900 mb-2">
             How was your stay at {property.name}?
@@ -46,7 +55,7 @@ export default async function ReviewPage({
         </div>
 
         {thanks === "public" && (
-          <div className="rounded-2xl p-6 text-white text-center" style={{ backgroundColor: wifiPage.brandColor }}>
+          <div className="rounded-2xl p-6 text-white text-center" style={{ backgroundColor: brandColor }}>
             <p className="text-3xl mb-2">🙌</p>
             <h2 className="text-lg font-bold mb-2">Thank you!</h2>
             <p className="text-sm opacity-90 leading-relaxed">
@@ -133,7 +142,7 @@ export default async function ReviewPage({
             <button
               type="submit"
               className="w-full rounded-xl py-3.5 text-sm font-semibold text-white transition-colors"
-              style={{ backgroundColor: wifiPage.brandColor }}
+              style={{ backgroundColor: brandColor }}
             >
               Send my answer
             </button>
@@ -148,6 +157,18 @@ export default async function ReviewPage({
             Back to the Wi-Fi page
           </Link>
         </p>
+
+        {showPoweredBy && (
+          <p className="mt-4 text-center text-[11px] text-slate-400">
+            Powered by{" "}
+            <Link
+              href="/"
+              className="font-semibold text-slate-500 hover:text-slate-700"
+            >
+              Roomkey
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

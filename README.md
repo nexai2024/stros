@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Roomkey
 
-## Getting Started
+Wi-Fi QR capture and repeat-booking tools for small short-term rental hosts.
 
-First, run the development server:
+Guests scan a QR code at the property, enter their email, and get the Wi-Fi password.
+The host keeps the email and sends the repeat-stay offer.
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Use |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string. Required. |
+| `NEXT_PUBLIC_APP_URL` | Public base URL used in QR codes and email links. |
+| `RESEND_API_KEY` | Sends guest and host email. |
+| `RESEND_FROM_EMAIL` | From address. Must be a verified domain. |
+| `CRON_SECRET` | Protects the cron routes. |
+| `STRIPE_SECRET_KEY` | Direct-booking deposits and plans. |
+| `STRIPE_WEBHOOK_SECRET` | Verifies Stripe callbacks. |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | Host SMS alerts. |
 
-## Learn More
+## Database
 
-To learn more about Next.js, take a look at the following resources:
+The schema lives in `src/prisma/contract.prisma` (Prisma 8 contract file).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run contract:emit   # regenerate the client types
+npx prisma db update    # apply the contract to the database
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Brand files
 
-## Deploy on Vercel
+- `public/brand/roomkey-mark.png` — logo mark, clear background.
+- `public/brand/roomkey-lockup.png` — mark with the wordmark.
+- `src/app/icon.png` — browser tab icon.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Checks
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx tsc --noEmit
+npm run build
+```

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLockup, BrandMark } from "@/components/brand";
 
 function CheckIcon({ className = "h-4 w-4 text-blue-600" }: { className?: string }) {
   return (
@@ -23,12 +24,10 @@ export default function HomePage() {
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm shadow-blue-600/20">
-              S
-            </span>
+          <Link href="/" className="group flex items-center gap-2.5">
+            <BrandMark className="h-8 w-8" />
             <span className="text-base font-bold tracking-tight text-slate-900">
-              STR OS
+              Roomkey
             </span>
           </Link>
 
@@ -185,7 +184,7 @@ export default function HomePage() {
               },
               {
                 value: "$150",
-                label: "Saved on that single stay — covers a full year of STR OS",
+                label: "Saved on that single stay — covers a full year of Roomkey",
               },
             ].map((s) => (
               <div
@@ -459,8 +458,11 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-slate-50 px-6 py-10 text-center text-xs text-slate-500">
+        <div className="mb-5 flex justify-center">
+          <BrandLockup className="h-14" />
+        </div>
         <p className="font-medium text-slate-600">
-          STR OS — Wi-Fi capture and repeat-booking for small short-term rental hosts.
+          Roomkey — Wi-Fi capture and repeat-booking for small short-term rental hosts.
         </p>
         <p className="mt-3 space-x-5">
           <Link href="/login" className="font-medium text-slate-600 hover:text-slate-900">

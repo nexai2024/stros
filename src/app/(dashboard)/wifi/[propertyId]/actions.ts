@@ -194,7 +194,7 @@ export async function sendTestEmailAction(formData: FormData) {
         <p>Your guest page for <strong>${property.name}</strong> sends this thank-you email after checkout.</p>
         <p><a href="${captureUrl}">${captureUrl}</a></p>
         <p><a href="${guideUrl}">Open the local guide</a></p>
-        <p style="color:#888;font-size:12px">Sent from your STR OS dashboard. No guest was contacted.</p>
+        <p style="color:#888;font-size:12px">Sent from your Roomkey dashboard. No guest was contacted.</p>
       </div>`,
     organizationId: org.id,
     sourceModule: "wifi-capture",

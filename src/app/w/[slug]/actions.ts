@@ -115,6 +115,33 @@ export async function captureGuestAction(
     });
   }
 
+  // Tags and notes carry forward: a returning guest who scans with a new email
+  // or the same phone number keeps the history the host wrote last time.
+  if ((guest.tags ?? []).length === 0 && !guest.notes) {
+    const candidates = phone
+      ? [
+          await db.orm.public.Guest.where({
+            organizationId: property.organizationId,
+            phone,
+          }).first(),
+          existing ?? null,
+        ]
+      : [existing ?? null];
+
+    const source = candidates.find(
+      (c) => c && c.id !== guest.id && ((c.tags ?? []).length > 0 || c.notes)
+    );
+
+    if (source) {
+      await db.orm.public.Guest.where({ id: guest.id }).update({
+        tags: source.tags ?? [],
+        notes: source.notes ?? null,
+      });
+      guest.tags = source.tags ?? [];
+      guest.notes = source.notes ?? null;
+    }
+  }
+
   const since = new Date(Date.now() - CONSENT_WINDOW_MS);
   const recentConsent = await db.orm.public.ConsentLog.where({
     guestId: guest.id,

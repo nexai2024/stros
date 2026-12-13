@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { resolveOrgGuestBaseUrl } from "@/lib/guest-url";
@@ -196,6 +197,22 @@ export default async function SettingsPage({
             </>
           )}
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h2 className="font-semibold text-zinc-900 mb-1">Brand and logos</h2>
+          <p className="text-sm text-zinc-500">
+            Download the logo files. See the colours, the type and the space
+            rules for cards and guest pages.
+          </p>
+        </div>
+        <Link
+          href="/settings/brand"
+          className="flex-none rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
+        >
+          Open
+        </Link>
       </div>
 
       <div className="rounded-2xl border border-zinc-200 bg-white p-5">

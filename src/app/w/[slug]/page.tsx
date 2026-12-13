@@ -1,6 +1,8 @@
 import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import { WifiCaptureForm } from "@/components/wifi-capture-form";
+import { BrandMark } from "@/components/brand";
+import { guestBrandColor } from "@/lib/brand";
 import { headers } from "next/headers";
 import Link from "next/link";
 
@@ -22,6 +24,14 @@ export default async function WifiCapturePage({
   }).first();
 
   if (!wifiPage) notFound();
+
+  const brandColor = guestBrandColor(wifiPage.brandColor);
+
+  const org = await db.orm.public.Organization.where({
+    id: property.organizationId,
+  }).first();
+  // White-label hosts hide the Roomkey name; everyone else shows it.
+  const showPoweredBy = !org?.customDomain;
 
   const hostMember = await db.orm.public.Member.where({
     organizationId: property.organizationId,
@@ -53,11 +63,17 @@ export default async function WifiCapturePage({
       <div className="w-full max-w-sm rounded-3xl border border-slate-200/90 bg-white p-7 shadow-xl shadow-slate-900/5">
         {/* Header */}
         <div className="text-center mb-6">
+          <div className="mb-4 flex items-center justify-center gap-2">
+            <BrandMark className="h-7 w-7" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {property.name}
+            </span>
+          </div>
           <div
             className="inline-flex h-14 w-14 items-center justify-center rounded-2xl mb-4"
             style={{
-              backgroundColor: `${wifiPage.brandColor}18`,
-              color: wifiPage.brandColor,
+              backgroundColor: `${brandColor}18`,
+              color: brandColor,
             }}
           >
             <svg
@@ -75,9 +91,6 @@ export default async function WifiCapturePage({
               />
             </svg>
           </div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            {property.name}
-          </p>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 mb-2">
             {wifiPage.headlineText}
           </h1>
@@ -106,7 +119,7 @@ export default async function WifiCapturePage({
           <Link
             href={`/w/${property.slug}/guide`}
             className="mt-2.5 inline-block text-xs font-semibold hover:underline"
-            style={{ color: wifiPage.brandColor }}
+            style={{ color: brandColor }}
           >
             Open the full guest guide →
           </Link>
@@ -119,7 +132,7 @@ export default async function WifiCapturePage({
             id: wifiPage.id,
             ctaText: wifiPage.ctaText,
             consentText: wifiPage.consentText,
-            brandColor: wifiPage.brandColor,
+            brandColor,
           }}
           wifiSsid={property.wifiSsid ?? ""}
           wifiPassword={property.wifiPassword ?? ""}
@@ -148,6 +161,15 @@ export default async function WifiCapturePage({
           Leave a review
         </Link>
       </p>
+
+      {showPoweredBy && (
+        <p className="mt-4 text-center text-[11px] text-slate-400">
+          Powered by{" "}
+          <Link href="/" className="font-semibold text-slate-500 hover:text-slate-700">
+            Roomkey
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

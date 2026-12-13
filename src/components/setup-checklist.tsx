@@ -64,7 +64,13 @@ export function SetupChecklist({ properties, hasInquiryCta }: Props) {
             Setup checklist
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            A QR works best when it is the easiest way to get online.
+            A QR works best when it is the easiest way to get online.{" "}
+            <Link
+              href="/welcome"
+              className="font-semibold text-blue-600 hover:underline"
+            >
+              Start the 3-step tour
+            </Link>
           </p>
         </div>
         <span

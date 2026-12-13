@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { BRAND, guestBrandColor } from "@/lib/brand";
 import {
   buyUpsellAction,
   captureGuestAction,
@@ -32,6 +33,9 @@ export function WifiCaptureForm({
   bookingEnabled,
   depositPercent,
 }: Props) {
+  // One source for the guest colour: the brand navy unless the host picked one.
+  const brandColor = guestBrandColor(wifiPage.brandColor);
+
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<CaptureResult | null>(null);
   const [copied, setCopied] = useState(false);
@@ -80,8 +84,13 @@ export function WifiCaptureForm({
         {/* Password reveal card */}
         <div
           className="rounded-2xl p-6 text-white text-center shadow-md"
-          style={{ backgroundColor: wifiPage.brandColor }}
+          style={{ backgroundColor: brandColor }}
         >
+          <span
+            aria-hidden="true"
+            className="mx-auto mb-3 block h-1 w-10 rounded-full"
+            style={{ backgroundColor: BRAND.coral }}
+          />
           <p className="text-xs font-semibold uppercase tracking-wider text-white/80 mb-1">
             {result.wifiSsid ? `Network: ${result.wifiSsid}` : "Wi-Fi Password"}
           </p>
@@ -184,7 +193,7 @@ export function WifiCaptureForm({
                 <button
                   type="submit"
                   className="flex-none rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
-                  style={{ backgroundColor: wifiPage.brandColor }}
+                  style={{ backgroundColor: brandColor }}
                 >
                   ${(u.price / 100).toFixed(0)}
                 </button>
@@ -223,7 +232,7 @@ export function WifiCaptureForm({
             target="_blank"
             rel="noopener noreferrer"
             className="block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
-            style={{ backgroundColor: wifiPage.brandColor }}
+            style={{ backgroundColor: brandColor }}
           >
             {result.rebookingLabel ?? "Book Again & Save"}
           </a>
@@ -233,7 +242,7 @@ export function WifiCaptureForm({
           <a
             href={`/w/${propertySlug}/book`}
             className="block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
-            style={{ backgroundColor: wifiPage.brandColor }}
+            style={{ backgroundColor: brandColor }}
           >
             Book direct — {depositPercent}% deposit
           </a>
@@ -244,8 +253,8 @@ export function WifiCaptureForm({
             href={`/w/${propertySlug}/repeat-stay`}
             className="block w-full rounded-xl border-2 bg-white px-4 py-3 text-center text-sm font-semibold transition-colors hover:bg-slate-50"
             style={{
-              borderColor: wifiPage.brandColor,
-              color: wifiPage.brandColor,
+              borderColor: brandColor,
+              color: brandColor,
             }}
           >
             {result.rebookingLabel ?? "Book Again & Save"}
@@ -322,7 +331,8 @@ export function WifiCaptureForm({
           required
           checked={consented}
           onChange={(e) => setConsented(e.target.checked)}
-          className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-blue-600"
+          className="mt-0.5 h-4 w-4 rounded border-slate-300"
+          style={{ accentColor: BRAND.coral }}
         />
         <span className="text-xs text-slate-600 leading-relaxed">
           {wifiPage.consentText}
@@ -339,7 +349,7 @@ export function WifiCaptureForm({
         type="submit"
         disabled={isPending || !consented}
         className="w-full rounded-xl py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:opacity-50"
-        style={{ backgroundColor: wifiPage.brandColor }}
+        style={{ backgroundColor: brandColor }}
       >
         {isPending ? "Just a moment…" : wifiPage.ctaText}
       </button>

@@ -100,7 +100,7 @@ export async function submitCleanerReportAction(formData: FormData) {
     if (org.notifyPhone) {
       await sendSms({
         to: org.notifyPhone,
-        body: `STR OS Maintenance Alert (${task.title}): ${issueNotes}`,
+        body: `Roomkey Maintenance Alert (${task.title}): ${issueNotes}`,
         organizationId: org.id,
         sourceModule: "cleaner-issue",
       });
@@ -116,6 +116,52 @@ export async function submitCleanerReportAction(formData: FormData) {
 
   revalidatePath("/tasks");
   revalidatePath("/dashboard");
+}
+
+const MAX_PHOTO_BYTES = 400 * 1024;
+
+/** Store a cleaner proof photo inline as a data URL. No storage service needed. */
+export async function attachTaskPhotoAction(formData: FormData) {
+  const { org } = await requireMembership();
+  const taskId = String(formData.get("taskId") ?? "");
+  const photo = formData.get("photo");
+
+  if (!taskId || !photo || typeof photo !== "object" || !("arrayBuffer" in photo)) {
+    return;
+  }
+
+  const file = photo as File;
+  if (!file.type.startsWith("image/") || file.size === 0 || file.size > MAX_PHOTO_BYTES) {
+    return;
+  }
+
+  const task = await db.orm.public.Task.where({
+    id: taskId,
+    organizationId: org.id,
+  }).first();
+  if (!task) return;
+
+  const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+  await db.orm.public.Task.where({ id: task.id }).update({
+    photoUrl: `data:${file.type};base64,${base64}`,
+  });
+
+  revalidatePath("/tasks");
+  revalidatePath("/dashboard");
+}
+
+export async function removeTaskPhotoAction(formData: FormData) {
+  const { org } = await requireMembership();
+  const taskId = String(formData.get("taskId") ?? "");
+
+  const task = await db.orm.public.Task.where({
+    id: taskId,
+    organizationId: org.id,
+  }).first();
+  if (!task) return;
+
+  await db.orm.public.Task.where({ id: task.id }).update({ photoUrl: null });
+  revalidatePath("/tasks");
 }
 
 export async function deleteTaskAction(formData: FormData) {

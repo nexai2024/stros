@@ -47,7 +47,7 @@ export async function inviteMemberAction(formData: FormData) {
   try {
     await sendEmail({
       to: email,
-      subject: `Join ${org.name} on STR OS`,
+      subject: `Join ${org.name} on Roomkey`,
       html: `
         <div style="font-family:sans-serif;max-width:480px;margin:0 auto;color:#111">
           <h2>You are invited to ${org.name}</h2>

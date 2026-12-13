@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { getEnvAppUrl } from "@/lib/app-url";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,10 +14,35 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "Roomkey — Wi-Fi capture and repeat bookings for short-term rentals";
+const description =
+  "Guests scan a QR code to get the Wi-Fi password. You keep the email and win the repeat stay.";
+
 export const metadata: Metadata = {
-  title: "STR OS — Short-Term Rental Operating System",
-  description:
-    "One platform for Wi-Fi capture, guest CRM, direct bookings, and turnover ops.",
+  metadataBase: new URL(getEnvAppUrl()),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    siteName: "Roomkey",
+    type: "website",
+    images: [
+      {
+        url: BRAND.social,
+        width: 1200,
+        height: 630,
+        alt: "Roomkey",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [BRAND.social],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

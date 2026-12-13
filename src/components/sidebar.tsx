@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BrandMark } from "@/components/brand";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -18,6 +19,8 @@ type IconName =
   | "campaigns"
   | "messages"
   | "gaps"
+  | "statement"
+  | "tour"
   | "team"
   | "settings";
 
@@ -36,6 +39,7 @@ const CORE_NAV: NavItem[] = [
   { href: "/bookings", label: "Bookings", icon: "bookings" },
   { href: "/calendar", label: "Calendar", icon: "calendar" },
   { href: "/tasks", label: "Tasks", icon: "tasks" },
+  { href: "/statement", label: "Statement", icon: "statement" },
 ];
 
 const MODULE_NAV: NavItem[] = [
@@ -53,6 +57,7 @@ const MODULE_NAV: NavItem[] = [
 ];
 
 const WORKSPACE_NAV: NavItem[] = [
+  { href: "/welcome", label: "Setup tour", icon: "tour" },
   { href: "/roadmap", label: "Roadmap", icon: "tasks" },
   { href: "/team", label: "Team", icon: "team" },
   { href: "/webhooks", label: "Webhooks", icon: "settings" },
@@ -108,12 +113,10 @@ export function Sidebar({ orgName, role, enabledModules, properties }: Props) {
           onClick={() => setMobileOpen(false)}
           className="flex items-center gap-2.5 min-w-0"
         >
-          <div className="h-8 w-8 flex-none rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-sm shadow-blue-600/20">
-            S
-          </div>
+          <BrandMark className="h-8 w-8" />
           <div className="min-w-0">
             <p className="text-sm font-bold tracking-tight text-slate-900 truncate">
-              STR OS
+              Roomkey
             </p>
             <p className="text-xs text-slate-500 truncate">{orgName}</p>
           </div>
@@ -249,9 +252,7 @@ export function Sidebar({ orgName, role, enabledModules, properties }: Props) {
           href={userRole === "cleaner" ? "/tasks" : "/dashboard"}
           className="flex items-center gap-2"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-xs font-bold text-white">
-            S
-          </span>
+          <BrandMark className="h-7 w-7" />
           <span className="text-sm font-bold text-slate-900 truncate max-w-[180px]">
             {orgName}
           </span>
@@ -395,6 +396,26 @@ function NavIcon({ name, className }: { name: IconName; className: string }) {
       return (
         <svg {...props}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      );
+    case "statement":
+      return (
+        <svg {...props}>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"
+          />
+        </svg>
+      );
+    case "tour":
+      return (
+        <svg {...props}>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
         </svg>
       );
     case "team":

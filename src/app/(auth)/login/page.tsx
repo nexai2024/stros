@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/brand";
 import { loginAction } from "./actions";
 import { safeNextPath } from "@/lib/auth";
 
@@ -13,11 +14,9 @@ export default async function LoginPage({
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80 text-slate-900 flex flex-col items-center justify-center px-4 py-12">
       <Link href="/" className="mb-8 flex items-center gap-2.5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm shadow-blue-600/20">
-          S
-        </span>
+        <BrandMark className="h-9 w-9" />
         <span className="text-lg font-bold tracking-tight text-slate-900">
-          STR OS
+          Roomkey
         </span>
       </Link>
 
@@ -27,7 +26,7 @@ export default async function LoginPage({
             Welcome back
           </h1>
           <p className="mt-1.5 text-sm text-slate-500">
-            Sign in to your STR OS account
+            Sign in to your Roomkey account
           </p>
         </div>
 

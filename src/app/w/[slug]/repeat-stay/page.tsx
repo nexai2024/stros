@@ -2,6 +2,8 @@ import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { RepeatStayForm } from "@/components/repeat-stay-form";
+import { BrandMark } from "@/components/brand";
+import { guestBrandColor } from "@/lib/brand";
 
 export default async function RepeatStayPage({
   params,
@@ -21,6 +23,13 @@ export default async function RepeatStayPage({
   }).first();
   if (!wifiPage) notFound();
 
+  const brandColor = guestBrandColor(wifiPage.brandColor);
+
+  const org = await db.orm.public.Organization.where({
+    id: property.organizationId,
+  }).first();
+  const showPoweredBy = !org?.customDomain;
+
   const minDate = new Date().toISOString().slice(0, 10);
 
   return (
@@ -30,11 +39,11 @@ export default async function RepeatStayPage({
     >
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div
-            className="inline-flex h-14 w-14 items-center justify-center rounded-2xl text-2xl mb-4"
-            style={{ backgroundColor: `${wifiPage.brandColor}20` }}
-          >
-            🏡
+          <div className="mb-4 flex items-center justify-center gap-2">
+            <BrandMark className="h-7 w-7" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {property.name}
+            </span>
           </div>
           <h1 className="text-2xl font-bold text-zinc-900 mb-2">
             Come back to {property.name}
@@ -48,7 +57,7 @@ export default async function RepeatStayPage({
         <RepeatStayForm
           propertyId={property.id}
           propertyName={property.name}
-          brandColor={wifiPage.brandColor}
+          brandColor={brandColor}
           checkInTime={property.checkInTime}
           checkOutTime={property.checkOutTime}
           minDate={minDate}
@@ -66,6 +75,18 @@ export default async function RepeatStayPage({
             Need the Wi-Fi password?
           </Link>
         </p>
+
+        {showPoweredBy && (
+          <p className="mt-4 text-center text-[11px] text-slate-400">
+            Powered by{" "}
+            <Link
+              href="/"
+              className="font-semibold text-slate-500 hover:text-slate-700"
+            >
+              Roomkey
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import {
@@ -123,6 +124,66 @@ export async function sendBalanceLinkAction(formData: FormData) {
   });
 
   revalidatePath("/bookings");
+}
+
+/**
+ * F8: make a Stripe payment link the host can paste into an Airbnb or VRBO
+ * chat. The guest pays on the same checkout page as a normal deposit.
+ */
+export async function createBalancePaymentLinkAction(formData: FormData) {
+  const { org } = await requireManager();
+  const bookingId = String(formData.get("bookingId") ?? "");
+
+  const booking = await db.orm.public.Booking.where({
+    id: bookingId,
+    organizationId: org.id,
+  }).first();
+  if (!booking) redirect("/bookings?error=missing");
+
+  const isBalance = booking.status === "confirmed" && booking.balanceAmount > 0;
+  const isDeposit = booking.status === "pending_deposit" && booking.depositAmount > 0;
+  if (!isBalance && !isDeposit) redirect("/bookings?error=nothing");
+  if (!stripeConfigured()) redirect("/bookings?error=stripe");
+
+  const property = await db.orm.public.Property.where({
+    id: booking.propertyId,
+  }).first();
+  if (!property || property.organizationId !== org.id) {
+    redirect("/bookings?error=missing");
+  }
+
+  const amount = isBalance ? booking.balanceAmount : booking.depositAmount;
+  const label = isBalance ? "remaining balance" : "deposit";
+
+  let payLink = "";
+  try {
+    const session = await createDepositSession({
+      bookingId: booking.id,
+      amount,
+      productName: `${property.name} — ${isBalance ? "Remaining Balance" : "Deposit"}`,
+      customerEmail: booking.email,
+      successUrl: await resolveGuestUrl(org, `/book/${property.slug}?paid=${isBalance ? "balance" : "1"}`),
+      cancelUrl: await resolveGuestUrl(org, `/book/${property.slug}`),
+      paymentType: isBalance ? "balance" : "deposit",
+    });
+
+    if (isBalance) {
+      await db.orm.public.Booking.where({ id: booking.id }).update({
+        balanceStripeSessionId: session.id,
+      });
+    }
+
+    payLink = session.url;
+  } catch (err) {
+    console.warn("[payment-link] Stripe session failed:", err);
+  }
+
+  if (!payLink) redirect("/bookings?error=link");
+
+  revalidatePath("/bookings");
+  redirect(
+    `/bookings?payLink=${encodeURIComponent(payLink)}&bookingId=${booking.id}&kind=${encodeURIComponent(label)}`
+  );
 }
 
 export async function sendSecurityDepositLinkAction(formData: FormData) {

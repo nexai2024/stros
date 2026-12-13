@@ -5,6 +5,7 @@ import Link from "next/link";
 import { generateQrDataUrl } from "@/lib/qr";
 import { resolveGuestUrl } from "@/lib/guest-url";
 import { PrintButton } from "@/components/print-button";
+import { BrandMark } from "@/components/brand";
 
 export default async function WifiPrintSheetPage({
   params,
@@ -66,6 +67,9 @@ export default async function WifiPrintSheetPage({
               key={index}
               className="card rounded-xl border border-dashed border-zinc-400 px-4 py-5 text-center break-inside-avoid"
             >
+              <div className="mb-2 flex justify-center">
+                <BrandMark className="h-7 w-7" />
+              </div>
               <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
                 {property.name}
               </p>

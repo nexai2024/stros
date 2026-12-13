@@ -161,8 +161,8 @@ export async function createSubscriptionCheckout(input: {
   body.set(
     "line_items[0][price_data][product_data][name]",
     input.plan === "pro"
-      ? "STR OS Pro Plan"
-      : `STR OS Starter (${Math.max(1, input.propertyCount)} properties)`
+      ? "Roomkey Pro Plan"
+      : `Roomkey Starter (${Math.max(1, input.propertyCount)} properties)`
   );
 
   const json = await stripePost<{ id?: string; url?: string }>(

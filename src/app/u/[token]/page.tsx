@@ -1,5 +1,18 @@
+import Link from "next/link";
+import { BrandMark } from "@/components/brand";
 import { db } from "@/prisma/db";
 import { optOutAction } from "./actions";
+
+function PoweredBy() {
+  return (
+    <p className="mt-8 text-center text-[11px] text-slate-400">
+      Powered by{" "}
+      <Link href="/" className="font-semibold text-slate-500 hover:text-slate-700">
+        Roomkey
+      </Link>
+    </p>
+  );
+}
 
 export default async function UnsubscribePage({
   params,
@@ -16,6 +29,9 @@ export default async function UnsubscribePage({
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="w-full max-w-sm text-center">
+          <div className="mb-6 flex justify-center">
+            <BrandMark className="h-8 w-8" />
+          </div>
           <p className="text-4xl mb-4">🔗</p>
           <h1 className="text-xl font-bold text-zinc-900 mb-2">
             This link is not valid
@@ -24,6 +40,7 @@ export default async function UnsubscribePage({
             The unsubscribe link may be old or copied wrong. Reply to any email
             from your host and ask them to remove you from the list.
           </p>
+          <PoweredBy />
         </div>
       </div>
     );
@@ -33,6 +50,9 @@ export default async function UnsubscribePage({
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="w-full max-w-sm text-center">
+          <div className="mb-6 flex justify-center">
+            <BrandMark className="h-8 w-8" />
+          </div>
           <p className="text-4xl mb-4">✅</p>
           <h1 className="text-xl font-bold text-zinc-900 mb-2">
             You are unsubscribed
@@ -41,6 +61,7 @@ export default async function UnsubscribePage({
             You will not get follow-up or repeat-stay emails. Your Wi-Fi access
             and any current booking do not change.
           </p>
+          <PoweredBy />
         </div>
       </div>
     );
@@ -49,6 +70,9 @@ export default async function UnsubscribePage({
   return (
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
+        <div className="mb-6 flex justify-center">
+          <BrandMark className="h-8 w-8" />
+        </div>
         <div className="text-center mb-6">
           <p className="text-4xl mb-4">📭</p>
           <h1 className="text-xl font-bold text-zinc-900 mb-2">
@@ -73,6 +97,8 @@ export default async function UnsubscribePage({
         <p className="mt-4 text-center text-xs text-zinc-400">
           Changed your mind? Close this page.
         </p>
+
+        <PoweredBy />
       </div>
     </div>
   );

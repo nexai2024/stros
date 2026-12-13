@@ -1,6 +1,7 @@
 import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { BrandMark } from "@/components/brand";
 
 interface GuideItem {
   category?: string;
@@ -40,6 +41,11 @@ export default async function GuidePage({
   }).first();
   if (!wifiPage) notFound();
 
+  const org = await db.orm.public.Organization.where({
+    id: property.organizationId,
+  }).first();
+  const showPoweredBy = !org?.customDomain;
+
   const tips = (wifiPage.localTips ?? "")
     .split("\n")
     .map((line) => line.trim())
@@ -72,6 +78,12 @@ export default async function GuidePage({
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80 text-slate-900 flex flex-col items-center px-4 py-10">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
+          <div className="mb-4 flex items-center justify-center gap-2">
+            <BrandMark className="h-7 w-7" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {property.name}
+            </span>
+          </div>
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
             Guest Guidebook
           </p>
@@ -198,6 +210,17 @@ export default async function GuidePage({
               Request a repeat stay
             </Link>
           </p>
+          {showPoweredBy && (
+            <p className="text-[11px] text-slate-400">
+              Powered by{" "}
+              <Link
+                href="/"
+                className="font-semibold text-slate-500 hover:text-slate-700"
+              >
+                Roomkey
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </div>
