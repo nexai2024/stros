@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand";
+import { SubmitButton } from "@/components/submit-button";
 import { db } from "@/prisma/db";
 import { optOutAction } from "./actions";
 
@@ -86,12 +87,14 @@ export default async function UnsubscribePage({
 
         <form action={optOutAction}>
           <input type="hidden" name="token" value={token} />
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Unsubscribing…"
+            loadingMessage="Updating your preferences…"
+            successMessage={null}
             className="w-full rounded-xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white hover:bg-zinc-800 transition-colors"
           >
             Unsubscribe me
-          </button>
+          </SubmitButton>
         </form>
 
         <p className="mt-4 text-center text-xs text-zinc-400">

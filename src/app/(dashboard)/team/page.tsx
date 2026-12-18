@@ -1,6 +1,7 @@
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { getRequestAppUrl } from "@/lib/app-url";
+import { SubmitButton } from "@/components/submit-button";
 import {
   cancelInviteAction,
   inviteMemberAction,
@@ -67,12 +68,14 @@ export default async function TeamPage() {
                   {m.role === "owner" ? null : (
                     <form action={removeMemberAction}>
                       <input type="hidden" name="memberId" value={m.id} />
-                      <button
-                        type="submit"
+                      <SubmitButton
+                        pendingText="Removing…"
+                        loadingMessage="Removing member…"
+                        successMessage="Member removed."
                         className="text-xs text-zinc-400 hover:text-red-600 transition-colors"
                       >
                         Remove
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                 </div>
@@ -100,12 +103,14 @@ export default async function TeamPage() {
             <option value="cleaner">Cleaner</option>
           </select>
         </div>
-        <button
-          type="submit"
+        <SubmitButton
+          pendingText="Sending…"
+          loadingMessage="Sending invite…"
+          successMessage="Invite sent."
           className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
         >
           Send invite
-        </button>
+        </SubmitButton>
       </form>
 
       <div className="rounded-2xl border border-zinc-200 bg-white p-5">
@@ -132,12 +137,14 @@ export default async function TeamPage() {
                   </div>
                   <form action={cancelInviteAction}>
                     <input type="hidden" name="inviteId" value={invite.id} />
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Cancelling…"
+                      loadingMessage="Cancelling invite…"
+                      successMessage="Invite cancelled."
                       className="text-xs text-zinc-400 hover:text-red-600 transition-colors"
                     >
                       Cancel
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </li>

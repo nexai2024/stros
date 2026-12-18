@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { updateGuestNotesAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function GuestsPage() {
   const { org } = await requireManager();
@@ -125,12 +126,14 @@ export default async function GuestsPage() {
                         placeholder="Repeat guest, dog, early check-in…"
                         className="w-full rounded-lg border border-zinc-300 px-2 py-1.5 text-xs focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
                       />
-                      <button
-                        type="submit"
+                      <SubmitButton
+                        pendingText="Saving…"
+                        loadingMessage="Saving guest note…"
+                        successMessage="Guest note saved."
                         className="text-xs font-medium text-blue-600 hover:underline"
                       >
                         Save note
-                      </button>
+                      </SubmitButton>
                     </form>
                   </td>
                 </tr>

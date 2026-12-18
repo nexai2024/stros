@@ -2,6 +2,7 @@ import { requireMembership } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import Link from "next/link";
 import { toggleDirectBookingAction } from "./[id]/actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function PropertiesPage() {
   const { org } = await requireMembership();
@@ -128,8 +129,10 @@ export default async function PropertiesPage() {
                       name="enabled"
                       value={p.directBookingEnabled ? "false" : "true"}
                     />
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Updating…"
+                      loadingMessage="Updating booking page…"
+                      successMessage="Booking page updated."
                       className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                         p.directBookingEnabled
                           ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -137,7 +140,7 @@ export default async function PropertiesPage() {
                       }`}
                     >
                       Direct Booking: {p.directBookingEnabled ? "ON" : "OFF"}
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </div>

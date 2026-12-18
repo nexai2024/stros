@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand";
+import { SubmitButton } from "@/components/submit-button";
 import { forgotPasswordAction } from "./actions";
 
 export default async function ForgotPasswordPage({
@@ -55,12 +56,14 @@ export default async function ForgotPasswordPage({
               />
             </div>
 
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Sending…"
+              loadingMessage="Sending reset link…"
+              successMessage={null}
               className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 transition-colors"
             >
               Send reset link
-            </button>
+            </SubmitButton>
           </form>
         )}
       </div>

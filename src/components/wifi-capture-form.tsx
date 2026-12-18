@@ -2,6 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { BRAND, guestBrandColor } from "@/lib/brand";
+import { SubmitButton } from "./submit-button";
+import { useToast } from "./toast-provider";
 import {
   buyUpsellAction,
   captureGuestAction,
@@ -37,6 +39,7 @@ export function WifiCaptureForm({
   const brandColor = guestBrandColor(wifiPage.brandColor);
 
   const [isPending, startTransition] = useTransition();
+  const { pushToast, updateToast } = useToast();
   const [result, setResult] = useState<CaptureResult | null>(null);
   const [copied, setCopied] = useState(false);
   const [consented, setConsented] = useState(false);
@@ -49,9 +52,28 @@ export function WifiCaptureForm({
     formData.set("propertyId", propertyId);
     formData.set("wifiPageId", wifiPage.id);
 
+    const toastId = pushToast({
+      kind: "loading",
+      message: "Checking your details…",
+    });
     startTransition(async () => {
-      const res = await captureGuestAction(formData);
-      setResult(res);
+      try {
+        const res = await captureGuestAction(formData);
+        setResult(res);
+        if (res.success) {
+          updateToast(toastId, { kind: "success", message: "Wi-Fi unlocked." });
+        } else {
+          updateToast(toastId, {
+            kind: "error",
+            message: res.error ?? "Could not unlock Wi-Fi. Try again.",
+          });
+        }
+      } catch {
+        updateToast(toastId, {
+          kind: "error",
+          message: "Something went wrong. Try again.",
+        });
+      }
     });
   }
 
@@ -63,19 +85,53 @@ export function WifiCaptureForm({
     }
   }
 
-  function sendStatus(status: "arrived" | "checked_out") {
-    const fd = new FormData();
+  function saveStatus(fd: FormData, status: "arrived" | "checked_out") {
     fd.set("propertyId", propertyId);
     fd.set("email", result?.guestEmail ?? "");
     fd.set("status", status);
-    startTransition(async () => {
-      await guestCheckInStatusAction(fd);
-      setStayStatusMsg(
-        status === "checked_out"
-          ? "Thanks for letting us know — safe travels!"
-          : "Host notified that you arrived safely. Enjoy your stay!"
-      );
+    const toastId = pushToast({
+      kind: "loading",
+      message:
+        status === "checked_out" ? "Saving checkout…" : "Saving check-in…",
     });
+    startTransition(async () => {
+      try {
+        const res = await guestCheckInStatusAction(fd);
+        if (!res.ok) {
+          updateToast(toastId, {
+            kind: "error",
+            message: "Could not save your update. Try again.",
+          });
+          return;
+        }
+        updateToast(toastId, {
+          kind: "success",
+          message:
+            status === "checked_out"
+              ? "Checkout saved. Safe travels!"
+              : "Check-in saved. The host is notified.",
+        });
+        setStayStatusMsg(
+          status === "checked_out"
+            ? "Thanks for letting us know — safe travels!"
+            : "Host notified that you arrived safely. Enjoy your stay!"
+        );
+      } catch {
+        updateToast(toastId, {
+          kind: "error",
+          message: "Could not save your update. Try again.",
+        });
+      }
+    });
+  }
+
+  function handleCheckIn(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    saveStatus(new FormData(e.currentTarget), "arrived");
+  }
+
+  function sendCheckout() {
+    saveStatus(new FormData(), "checked_out");
   }
 
   if (result?.success) {
@@ -128,35 +184,65 @@ export function WifiCaptureForm({
           </div>
         )}
 
-        {/* Guest Check-In / Checkout status buttons */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5">
-          <p className="text-xs font-semibold text-slate-700 mb-2">
-            Quick stay updates
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => sendStatus("arrived")}
-              disabled={isPending}
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-            >
-              We&apos;ve arrived!
-            </button>
-            <button
-              type="button"
-              onClick={() => sendStatus("checked_out")}
-              disabled={isPending}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-            >
-              We&apos;ve checked out
-            </button>
+        {/* Guest Check-In Form */}
+        <form
+          onSubmit={handleCheckIn}
+          className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-3"
+        >
+          <div>
+            <p className="text-xs font-semibold text-slate-700">
+              Guest check-in
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Tell the host when you plan to arrive and how many cars you have.
+            </p>
           </div>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block text-[11px] font-medium text-slate-600">
+              Arrival time
+              <input
+                name="arrivalTime"
+                type="time"
+                required
+                disabled={isPending}
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+            </label>
+            <label className="block text-[11px] font-medium text-slate-600">
+              Number of cars
+              <input
+                name="carCount"
+                type="number"
+                min={0}
+                max={20}
+                required
+                defaultValue={1}
+                disabled={isPending}
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              />
+            </label>
+          </div>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="w-full rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-60"
+          >
+            {isPending ? "Saving check-in…" : "We've arrived — check in"}
+          </button>
+          <button
+            type="button"
+            onClick={sendCheckout}
+            disabled={isPending}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+          >
+            We&apos;ve checked out
+          </button>
           {stayStatusMsg && (
-            <p className="mt-2 text-xs font-medium text-emerald-700">
+            <p className="text-xs font-medium text-emerald-700">
               {stayStatusMsg}
             </p>
           )}
-        </div>
+        </form>
 
         {/* In-Stay Upsells */}
         {result.upsells && result.upsells.length > 0 && (
@@ -190,13 +276,15 @@ export function WifiCaptureForm({
                     <p className="text-xs text-slate-500">{u.description}</p>
                   )}
                 </div>
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingText="Opening…"
+                  loadingMessage="Opening secure checkout…"
+                  successMessage={null}
                   className="flex-none rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
                   style={{ backgroundColor: brandColor }}
                 >
                   ${(u.price / 100).toFixed(0)}
-                </button>
+                </SubmitButton>
               </form>
             ))}
           </div>

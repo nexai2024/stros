@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
+import { SubmitButton } from "@/components/submit-button";
 import {
   askForReviewAction,
   generateGuestReferralCodeAction,
@@ -63,13 +64,30 @@ export default async function GuestDetailPage({
       at: new Date(s.checkIn),
       kind: "Stay",
       title: `${s.channel.toUpperCase()} stay (${new Date(s.checkIn).toLocaleDateString()} – ${new Date(s.checkOut).toLocaleDateString()})`,
-      detail: s.status,
+      detail: [
+        s.status,
+        s.arrivalTime ? `arrival ${s.arrivalTime}` : null,
+        s.carCount !== null
+          ? `${s.carCount} car${s.carCount === 1 ? "" : "s"}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
     })),
     ...bookings.map((b) => ({
       at: new Date(b.createdAt),
       kind: "Booking",
       title: `Direct booking ($${Math.round(b.totalAmount / 100)})`,
-      detail: `${b.status} · ${new Date(b.checkIn).toLocaleDateString()} – ${new Date(b.checkOut).toLocaleDateString()}`,
+      detail: [
+        b.status,
+        `${new Date(b.checkIn).toLocaleDateString()} – ${new Date(b.checkOut).toLocaleDateString()}`,
+        b.arrivalTime ? `arrival ${b.arrivalTime}` : null,
+        b.carCount !== null
+          ? `${b.carCount} car${b.carCount === 1 ? "" : "s"}`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
     })),
     ...scans.map((s) => ({
       at: new Date(s.createdAt),
@@ -174,12 +192,14 @@ export default async function GuestDetailPage({
             <p className="text-xs text-slate-500">
               Sends the review page link for the latest property.
             </p>
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Sending…"
+              loadingMessage="Sending review request…"
+              successMessage="Review request sent."
               className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
             >
               Ask for a review
-            </button>
+            </SubmitButton>
           </form>
 
           <form action={sendRepeatDiscountAction} className="space-y-2">
@@ -199,12 +219,14 @@ export default async function GuestDetailPage({
             <p className="text-xs text-slate-500">
               Makes a code that ends in 60 days, then sends the booking link.
             </p>
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Sending…"
+              loadingMessage="Creating and sending code…"
+              successMessage="Discount code sent."
               className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
             >
               Send code
-            </button>
+            </SubmitButton>
           </form>
         </div>
       </div>
@@ -240,12 +262,14 @@ export default async function GuestDetailPage({
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Saving…"
+              loadingMessage="Saving guest details…"
+              successMessage="Guest details saved."
               className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
             >
               Save CRM details
-            </button>
+            </SubmitButton>
           </form>
 
           <div className="mt-5 border-t border-slate-100 pt-4">
@@ -259,12 +283,14 @@ export default async function GuestDetailPage({
             ) : (
               <form action={generateGuestReferralCodeAction}>
                 <input type="hidden" name="guestId" value={guest.id} />
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingText="Generating…"
+                  loadingMessage="Generating referral code…"
+                  successMessage="Referral code created."
                   className="text-xs font-semibold text-blue-600 hover:underline"
                 >
                   + Generate referral code
-                </button>
+                </SubmitButton>
               </form>
             )}
           </div>
@@ -316,12 +342,14 @@ export default async function GuestDetailPage({
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
               />
             </div>
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Sending…"
+              loadingMessage="Sending message…"
+              successMessage="Message sent."
               className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
             >
               Send message
-            </button>
+            </SubmitButton>
           </form>
         </div>
       </div>

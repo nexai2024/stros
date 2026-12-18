@@ -9,6 +9,7 @@ import { sendSms } from "@/lib/sms";
 import { createUpsellSession, stripeConfigured } from "@/lib/stripe";
 import { resolveGuestUrl } from "@/lib/guest-url";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 
 export interface CaptureResult {
   success: boolean;
@@ -247,6 +248,16 @@ export async function guestCheckInStatusAction(formData: FormData) {
   const email = String(formData.get("email") ?? "").toLowerCase().trim();
   const status = String(formData.get("status") ?? "") === "checked_out" ? "checked_out" : "arrived";
 
+  const rawArrivalTime = String(formData.get("arrivalTime") ?? "").trim();
+  const arrivalTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(rawArrivalTime)
+    ? rawArrivalTime
+    : null;
+  const rawCarCount = String(formData.get("carCount") ?? "").trim();
+  const parsedCars = rawCarCount === "" ? NaN : Number(rawCarCount);
+  const carCount = Number.isInteger(parsedCars)
+    ? Math.max(0, Math.min(20, parsedCars))
+    : null;
+
   const property = await db.orm.public.Property.where({ id: propertyId }).first();
   if (!property) return { ok: false };
 
@@ -268,8 +279,43 @@ export async function guestCheckInStatusAction(formData: FormData) {
     await db.orm.public.Booking.where({ id: booking.id }).update({
       checkInStatus: status,
       ...(status === "arrived" ? { arrivedAt: new Date() } : { checkedOutAt: new Date() }),
+      ...(arrivalTime !== null ? { arrivalTime } : {}),
+      ...(carCount !== null ? { carCount } : {}),
     });
   }
+
+  // OTA guests have a Stay instead of a direct Booking. Save the check-in
+  // details on the current stay too so the host still sees them.
+  if (email && (arrivalTime !== null || carCount !== null)) {
+    const guest = await db.orm.public.Guest.where({
+      organizationId: property.organizationId,
+      email,
+    }).first();
+    if (guest) {
+      const today = new Date();
+      const currentStay = await db.orm.public.Stay.where({
+        propertyId: property.id,
+        guestId: guest.id,
+        status: "confirmed",
+      })
+        .where((s) => s.checkIn.lte(today))
+        .where((s) => s.checkOut.gte(today))
+        .first();
+      if (currentStay) {
+        await db.orm.public.Stay.where({ id: currentStay.id }).update({
+          ...(arrivalTime !== null ? { arrivalTime } : {}),
+          ...(carCount !== null ? { carCount } : {}),
+        });
+      }
+    }
+  }
+
+  const details = [
+    arrivalTime ? `arrival ${arrivalTime}` : null,
+    carCount !== null ? `${carCount} car${carCount === 1 ? "" : "s"}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   if (org?.notifyPhone) {
     await sendSms({
@@ -277,7 +323,7 @@ export async function guestCheckInStatusAction(formData: FormData) {
       body:
         status === "checked_out"
           ? `${property.name}: Guest (${email || "current stay"}) just checked out! Turnover can begin.`
-          : `${property.name}: Guest (${email || "current stay"}) has arrived safely.`,
+          : `${property.name}: Guest (${email || "current stay"}) has arrived safely${details ? ` (${details})` : ""}.`,
       organizationId: property.organizationId,
       sourceModule: "guest-status",
     });
@@ -291,10 +337,16 @@ export async function guestCheckInStatusAction(formData: FormData) {
       propertyName: property.name,
       guestEmail: email,
       bookingId: booking?.id ?? null,
+      arrivalTime,
+      carCount,
     }
   );
 
-  return { ok: true, status };
+  revalidatePath("/bookings");
+  revalidatePath("/guests");
+  revalidatePath("/calendar");
+
+  return { ok: true, status, arrivalTime, carCount };
 }
 
 export async function buyUpsellAction(formData: FormData) {

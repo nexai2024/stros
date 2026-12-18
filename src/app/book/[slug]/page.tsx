@@ -34,6 +34,7 @@ export default async function PropertyDirectBookingPage({
     hold?: string;
     checkIn?: string;
     checkOut?: string;
+    promo?: string;
   }>;
 }) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
@@ -312,6 +313,7 @@ export default async function PropertyDirectBookingPage({
                 }))}
                 initialCheckIn={query.checkIn}
                 initialCheckOut={query.checkOut}
+                initialPromo={query.promo}
               />
             </div>
           </div>

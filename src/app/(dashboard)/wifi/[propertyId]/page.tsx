@@ -5,6 +5,7 @@ import Link from "next/link";
 import { generateQrDataUrl } from "@/lib/qr";
 import { resolveOrgGuestBaseUrl } from "@/lib/guest-url";
 import { CopyButton } from "@/components/copy-button";
+import { SubmitButton } from "@/components/submit-button";
 import {
   updateWifiPageAction,
   toggleSetupStepAction,
@@ -118,12 +119,14 @@ It takes 20 seconds, and the same card has our local tips.`;
             name="active"
             value={property.isActive ? "false" : "true"}
           />
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Updating…"
+            loadingMessage="Updating guest page…"
+            successMessage="Guest page updated."
             className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
           >
             {property.isActive ? "Pause guest page" : "Resume guest page"}
-          </button>
+          </SubmitButton>
         </form>
         <p className="text-xs text-zinc-400">
           {property.isActive
@@ -204,14 +207,16 @@ It takes 20 seconds, and the same card has our local tips.`;
                     <input type="hidden" name="propertyId" value={property.id} />
                     <input type="hidden" name="step" value={step.key} />
                     <input type="hidden" name="done" value={step.done ? "false" : "true"} />
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Saving…"
+                      loadingMessage="Saving setup step…"
+                      successMessage="Setup step updated."
                       className={`text-xs font-medium underline ${
                         step.done ? "text-zinc-500" : "text-blue-700"
                       }`}
                     >
                       {step.done ? `Undo: ${step.doneLabel}` : `Mark done: ${step.doneLabel}`}
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </div>
@@ -307,12 +312,14 @@ It takes 20 seconds, and the same card has our local tips.`;
           </div>
           <form action={sendTestEmailAction} className="mt-2 w-full">
             <input type="hidden" name="propertyId" value={property.id} />
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Sending…"
+              loadingMessage="Sending test email…"
+              successMessage="Test email sent."
               className="w-full rounded-lg border border-zinc-200 px-4 py-2 text-center text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
             >
               Send test email to me
-            </button>
+            </SubmitButton>
           </form>
           <Link
             href={`/w/${property.slug}`}
@@ -766,12 +773,14 @@ It takes 20 seconds, and the same card has our local tips.`;
               />
             </div>
 
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Saving…"
+              loadingMessage="Saving Wi-Fi page changes…"
+              successMessage="Wi-Fi page changes saved."
               className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
             >
               Save Changes
-            </button>
+            </SubmitButton>
           </form>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand";
+import { SubmitButton } from "@/components/submit-button";
 import { guestBrandColor } from "@/lib/brand";
 import { submitReviewAction } from "./actions";
 
@@ -139,13 +140,15 @@ export default async function ReviewPage({
               />
             </div>
 
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Sending…"
+              loadingMessage="Sending your answer…"
+              successMessage={null}
               className="w-full rounded-xl py-3.5 text-sm font-semibold text-white transition-colors"
               style={{ backgroundColor: brandColor }}
             >
               Send my answer
-            </button>
+            </SubmitButton>
           </form>
         )}
 

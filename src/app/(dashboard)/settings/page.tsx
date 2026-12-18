@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/prisma/db";
+import { SubmitButton } from "@/components/submit-button";
 import { resolveOrgGuestBaseUrl } from "@/lib/guest-url";
 import {
   loadDemoDataAction,
@@ -116,12 +117,14 @@ export default async function SettingsPage({
             </p>
           </div>
 
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Saving…"
+            loadingMessage="Saving workspace settings…"
+            successMessage="Settings saved."
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
           >
             Save settings
-          </button>
+          </SubmitButton>
         </form>
       </div>
 
@@ -142,12 +145,14 @@ export default async function SettingsPage({
               Slug: <span className="text-zinc-700">{org.slug}</span>
             </p>
           </div>
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Saving…"
+            loadingMessage="Saving workspace name…"
+            successMessage="Workspace name saved."
             className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
           >
             Save name
-          </button>
+          </SubmitButton>
         </form>
       </div>
 
@@ -167,32 +172,38 @@ export default async function SettingsPage({
         <div className="flex flex-wrap gap-3">
           {org.stripeCustomerId ? (
             <form action={openBillingPortalAction}>
-              <button
-                type="submit"
+              <SubmitButton
+                pendingText="Opening…"
+                loadingMessage="Opening billing portal…"
+                successMessage={null}
                 className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
               >
                 Manage Billing Portal
-              </button>
+              </SubmitButton>
             </form>
           ) : (
             <>
               <form action={startSubscriptionAction}>
                 <input type="hidden" name="plan" value="starter" />
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingText="Starting checkout…"
+                  loadingMessage="Starting secure checkout…"
+                  successMessage={null}
                   className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
                 >
                   Upgrade to Starter ($19/mo)
-                </button>
+                </SubmitButton>
               </form>
               <form action={startSubscriptionAction}>
                 <input type="hidden" name="plan" value="pro" />
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingText="Starting checkout…"
+                  loadingMessage="Starting secure checkout…"
+                  successMessage={null}
                   className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Upgrade to Pro ($49/mo)
-                </button>
+                </SubmitButton>
               </form>
             </>
           )}
@@ -229,13 +240,15 @@ export default async function SettingsPage({
         )}
 
         <form action={loadDemoDataAction}>
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Loading demo…"
+            loadingMessage="Adding demo data…"
+            successMessage="Demo data loaded."
             disabled={propertyCount.count > 0}
             className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors disabled:opacity-50"
           >
             Load demo data
-          </button>
+          </SubmitButton>
         </form>
       </div>
     </div>

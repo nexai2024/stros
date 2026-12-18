@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createPropertyAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const ERRORS: Record<string, string> = {
   name: "Give the property a name.",
@@ -147,12 +148,14 @@ export default async function NewPropertyPage({
         </div>
 
         <div className="flex gap-3 pt-2">
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Creating property…"
+            loadingMessage="Creating property…"
+            successMessage={null}
             className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
           >
             Save Property
-          </button>
+          </SubmitButton>
           <Link
             href="/properties"
             className="rounded-lg border border-zinc-200 px-5 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"

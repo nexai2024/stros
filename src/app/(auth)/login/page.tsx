@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand";
+import { SubmitButton } from "@/components/submit-button";
 import { loginAction } from "./actions";
 import { safeNextPath } from "@/lib/auth";
 
@@ -80,12 +81,14 @@ export default async function LoginPage({
             />
           </div>
 
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Signing in…"
+            loadingMessage="Signing in…"
+            successMessage={null}
             className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 transition-colors"
           >
             Sign in
-          </button>
+          </SubmitButton>
         </form>
       </div>
 

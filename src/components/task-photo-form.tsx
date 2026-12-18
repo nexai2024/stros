@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { attachTaskPhotoAction } from "@/app/(dashboard)/tasks/actions";
+import { SubmitButton } from "./submit-button";
 
 const MAX_BYTES = 400 * 1024;
 
@@ -39,12 +40,14 @@ export function TaskPhotoForm({ taskId }: { taskId: string }) {
           }}
           className="block w-full max-w-[240px] text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-100 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
         />
-        <button
-          type="submit"
+        <SubmitButton
+          pendingText="Uploading…"
+          loadingMessage="Uploading photo…"
+          successMessage="Photo attached."
           className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
         >
           Attach photo
-        </button>
+        </SubmitButton>
       </div>
 
       {error && <p className="text-xs font-medium text-red-600">{error}</p>}

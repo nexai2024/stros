@@ -309,6 +309,13 @@
                   "kind": "scalar"
                 }
               },
+              "arrivalTime": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "arrivedAt": {
                 "nullable": true,
                 "type": {
@@ -350,6 +357,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "carCount": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -549,6 +563,9 @@
                 "agreementSignedName": {
                   "column": "agreementSignedName"
                 },
+                "arrivalTime": {
+                  "column": "arrivalTime"
+                },
                 "arrivedAt": {
                   "column": "arrivedAt"
                 },
@@ -563,6 +580,9 @@
                 },
                 "balanceStripeSessionId": {
                   "column": "balanceStripeSessionId"
+                },
+                "carCount": {
+                  "column": "carCount"
                 },
                 "checkIn": {
                   "column": "checkIn"
@@ -2832,6 +2852,20 @@
           },
           "Stay": {
             "fields": {
+              "arrivalTime": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "carCount": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "channel": {
                 "nullable": false,
                 "type": {
@@ -2974,6 +3008,12 @@
             },
             "storage": {
               "fields": {
+                "arrivalTime": {
+                  "column": "arrivalTime"
+                },
+                "carCount": {
+                  "column": "carCount"
+                },
                 "channel": {
                   "column": "channel"
                 },
@@ -4694,6 +4734,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "arrivalTime": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "arrivedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -4730,6 +4775,11 @@
                 "balanceStripeSessionId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": true
+                },
+                "carCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "nullable": true
                 },
                 "checkIn": {
@@ -6458,6 +6508,16 @@
             },
             "Stay": {
               "columns": {
+                "arrivalTime": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "carCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "channel": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -7721,7 +7781,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "300a01ce988d96197dfcc6f82a0abc7d5ddf10b99479c8ce5843a145293dfdc4"
+    "storageHash": "0f9883468801ff0a0da2cfb164e541ef544d327d1ca34c5373a577c6af18aabe"
   },
   "execution": {
     "executionHash": "b429c4a4a02d4df8cf9415e44c5b69a69edd0410f5ff802594c3d680e21be3b0",

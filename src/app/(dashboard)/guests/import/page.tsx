@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireManager } from "@/lib/auth";
 import { importGuestsAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const inputClass =
   "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
@@ -102,12 +103,14 @@ export default async function ImportGuestsPage({
           </p>
         </div>
 
-        <button
-          type="submit"
+        <SubmitButton
+          pendingText="Importing…"
+          loadingMessage="Importing guests…"
+          successMessage={null}
           className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
         >
           Import guests
-        </button>
+        </SubmitButton>
       </form>
 
       <div className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-sm text-zinc-600">

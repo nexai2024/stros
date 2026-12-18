@@ -141,7 +141,7 @@ export default async function WifiCapturePage({
             (property.directBookingEnabled || wifiPage.directBookingEnabled) &&
             Boolean(property.nightlyRate)
           }
-          depositPercent={wifiPage.depositPercent}
+          depositPercent={property.depositPercent || wifiPage.depositPercent || 20}
         />
       </div>
 

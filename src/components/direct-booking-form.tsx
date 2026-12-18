@@ -1,7 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { createBookingAction, joinWaitlistAction } from "@/app/w/[slug]/book/actions";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  createBookingAction,
+  joinWaitlistAction,
+  lookupPromoCodeAction,
+} from "@/app/w/[slug]/book/actions";
+import { calculateStayQuote, type PromoInput } from "@/lib/pricing";
+import { SubmitButton } from "./submit-button";
 
 interface BusyRange {
   start: string; // YYYY-MM-DD
@@ -34,12 +40,16 @@ interface Props {
   seasonalRates: SeasonalRateItem[];
   initialCheckIn?: string;
   initialCheckOut?: string;
+  initialPromo?: string;
 }
+
+type PromoState = "idle" | "checking" | "valid" | "invalid" | "error";
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 });
 
 const inputClass =
@@ -63,11 +73,52 @@ export function DirectBookingForm({
   seasonalRates,
   initialCheckIn = "",
   initialCheckOut = "",
+  initialPromo = "",
 }: Props) {
   const minDate = new Date().toISOString().slice(0, 10);
   const [checkIn, setCheckIn] = useState(initialCheckIn);
   const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [guests, setGuests] = useState(Math.min(2, maxGuests));
+  const [promoCode, setPromoCode] = useState(initialPromo.trim().toUpperCase());
+  const [appliedPromo, setAppliedPromo] = useState<PromoInput | null>(null);
+  const [promoState, setPromoState] = useState<PromoState>(
+    initialPromo.trim() ? "checking" : "idle"
+  );
+  const promoLookupSeq = useRef(0);
+
+  useEffect(() => {
+    const code = promoCode.trim().toUpperCase();
+    const seq = ++promoLookupSeq.current;
+    if (!code) return;
+
+    const timer = setTimeout(async () => {
+      try {
+        const promo = await lookupPromoCodeAction(slug, code);
+        if (promoLookupSeq.current !== seq) return;
+        if (promo && promo.code.toUpperCase() === code) {
+          setAppliedPromo(promo);
+          setPromoState("valid");
+        } else {
+          setAppliedPromo(null);
+          setPromoState("invalid");
+        }
+      } catch {
+        if (promoLookupSeq.current !== seq) return;
+        setAppliedPromo(null);
+        setPromoState("error");
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [promoCode, slug]);
+
+  function handlePromoChange(value: string) {
+    const next = value.toUpperCase();
+    promoLookupSeq.current += 1;
+    setPromoCode(next);
+    setAppliedPromo(null);
+    setPromoState(next.trim() ? "checking" : "idle");
+  }
 
   const quote = useMemo(() => {
     if (!checkIn || !checkOut || checkOut <= checkIn) return null;
@@ -79,51 +130,29 @@ export function DirectBookingForm({
       (b) => checkIn < b.end && checkOut > b.start
     );
 
-    let nights = 0;
-    let subtotal = 0;
-    let effectiveMin = Math.max(1, minNights);
-
-    const cursor = new Date(start);
-    while (cursor < end && nights < 90) {
-      const iso = cursor.toISOString().slice(0, 10);
-      const seasonal = seasonalRates.find(
-        (r) => iso >= r.startDate && iso <= r.endDate
-      );
-      const dow = cursor.getUTCDay();
-      const isWeekend = dow === 5 || dow === 6;
-
-      let rate = nightlyRate;
-      if (seasonal) {
-        rate = seasonal.nightlyRate;
-        if (seasonal.minNights && seasonal.minNights > effectiveMin) {
-          effectiveMin = seasonal.minNights;
-        }
-      } else if (isWeekend && weekendNightlyRate && weekendNightlyRate > 0) {
-        rate = weekendNightlyRate;
-      }
-
-      subtotal += rate;
-      nights += 1;
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-
-    const taxable = subtotal + cleaningFee;
-    const tax = Math.round((taxable * Math.max(0, taxRatePercent)) / 100);
-    const total = taxable + tax;
-    const pct = Math.min(100, Math.max(1, depositPercent));
-    const deposit = Math.max(100, Math.round((total * pct) / 100));
-    const balance = Math.max(0, total - deposit);
+    const result = calculateStayQuote({
+      checkIn: start,
+      checkOut: end,
+      baseNightlyRate: nightlyRate,
+      weekendNightlyRate,
+      cleaningFee,
+      taxRatePercent,
+      minNights,
+      depositPercent,
+      seasonalRates: seasonalRates.map((r) => ({
+        label: r.label,
+        startDate: new Date(`${r.startDate}T00:00:00Z`),
+        endDate: new Date(`${r.endDate}T00:00:00Z`),
+        nightlyRate: r.nightlyRate,
+        minNights: r.minNights,
+      })),
+      promo: appliedPromo,
+    });
 
     return {
-      nights,
-      effectiveMin,
-      subtotal,
-      tax,
-      total,
-      deposit,
-      balance,
+      ...result,
       overlaps,
-      tooShort: nights < effectiveMin,
+      tooShort: result.nights < result.effectiveMinNights,
     };
   }, [
     checkIn,
@@ -136,7 +165,20 @@ export function DirectBookingForm({
     taxRatePercent,
     minNights,
     depositPercent,
+    appliedPromo,
   ]);
+
+  const promoPending = promoState === "checking" || promoState === "error";
+  const promoMessage =
+    promoState === "checking"
+      ? "Checking code…"
+      : promoState === "valid" && appliedPromo
+        ? `Code ${appliedPromo.code} applied.`
+        : promoState === "invalid"
+          ? "This code is not valid, expired, or used up."
+          : promoState === "error"
+            ? "Could not check this code. Check your connection and try again."
+            : null;
 
   return (
     <div className="space-y-4">
@@ -208,7 +250,7 @@ export function DirectBookingForm({
 
         {quote && !quote.overlaps && quote.tooShort && (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-medium text-amber-900">
-            Minimum stay for these dates is {quote.effectiveMin} nights (you
+            Minimum stay for these dates is {quote.effectiveMinNights} nights (you
             selected {quote.nights}).
           </div>
         )}
@@ -220,9 +262,19 @@ export function DirectBookingForm({
                 {quote.nights} night{quote.nights === 1 ? "" : "s"}
               </span>
               <span className="font-medium text-slate-900">
-                {money.format(quote.subtotal / 100)}
+                {money.format(quote.accommodationSubtotal / 100)}
               </span>
             </div>
+            {quote.discountAmount > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <span>
+                  Promo{quote.appliedPromoCode ? ` (${quote.appliedPromoCode})` : ""}
+                </span>
+                <span className="font-medium">
+                  −{money.format(quote.discountAmount / 100)}
+                </span>
+              </div>
+            )}
             {cleaningFee > 0 && (
               <div className="flex justify-between text-slate-600">
                 <span>Cleaning fee</span>
@@ -231,25 +283,25 @@ export function DirectBookingForm({
                 </span>
               </div>
             )}
-            {quote.tax > 0 && (
+            {quote.taxAmount > 0 && (
               <div className="flex justify-between text-slate-600">
                 <span>Taxes ({taxRatePercent}%)</span>
                 <span className="font-medium text-slate-900">
-                  {money.format(quote.tax / 100)}
+                  {money.format(quote.taxAmount / 100)}
                 </span>
               </div>
             )}
             <div className="flex justify-between border-t border-slate-200 pt-2 font-bold text-slate-950">
               <span>Total</span>
-              <span>{money.format(quote.total / 100)}</span>
+              <span>{money.format(quote.totalAmount / 100)}</span>
             </div>
             <div className="flex justify-between text-xs text-blue-700 font-semibold">
               <span>Due today ({depositPercent}% deposit)</span>
-              <span>{money.format(quote.deposit / 100)}</span>
+              <span>{money.format(quote.depositAmount / 100)}</span>
             </div>
-            {quote.balance > 0 && (
+            {quote.balanceAmount > 0 && (
               <p className="text-[11px] text-slate-500">
-                Remaining {money.format(quote.balance / 100)} due 7 days before
+                Remaining {money.format(quote.balanceAmount / 100)} due 7 days before
                 check-in.
                 {securityDepositAmount > 0
                   ? ` Refundable ${money.format(securityDepositAmount / 100)} security deposit hold applies.`
@@ -282,8 +334,25 @@ export function DirectBookingForm({
               name="promoCode"
               type="text"
               placeholder="Optional"
+              value={promoCode}
+              onChange={(e) => handlePromoChange(e.target.value)}
+              autoComplete="off"
               className={`${inputClass} uppercase font-mono`}
             />
+            {promoMessage && (
+              <p
+                aria-live="polite"
+                className={`mt-1 text-[11px] font-medium ${
+                  promoState === "valid"
+                    ? "text-emerald-700"
+                    : promoState === "checking"
+                      ? "text-slate-500"
+                      : "text-red-600"
+                }`}
+              >
+                {promoMessage}
+              </p>
+            )}
           </div>
         </div>
 
@@ -335,18 +404,22 @@ export function DirectBookingForm({
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={Boolean(quote?.overlaps || quote?.tooShort)}
+        <SubmitButton
+          pendingText="Starting checkout…"
+          loadingMessage="Creating your reservation…"
+          successMessage={null}
+          disabled={Boolean(quote?.overlaps || quote?.tooShort || promoPending)}
           className="w-full rounded-xl py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 disabled:opacity-50"
           style={{ backgroundColor: brandColor }}
         >
           {stripeReady
             ? quote && !quote.overlaps && !quote.tooShort
-              ? `Reserve — Pay ${money.format(quote.deposit / 100)} deposit`
+              ? promoPending
+                ? "Checking promo code…"
+                : `Reserve — Pay ${money.format(quote.depositAmount / 100)} deposit`
               : `Reserve — Pay ${depositPercent}% deposit`
             : "Reserve these dates"}
-        </button>
+        </SubmitButton>
       </form>
 
       {/* Inline Waitlist form if selected dates overlap */}
@@ -370,12 +443,14 @@ export function DirectBookingForm({
             placeholder="you@example.com"
             className={inputClass}
           />
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Joining waitlist…"
+            loadingMessage="Saving your waitlist request…"
+            successMessage="Waitlist saved. We will email you."
             className="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
           >
             Notify me if these dates open
-          </button>
+          </SubmitButton>
         </form>
       )}
     </div>

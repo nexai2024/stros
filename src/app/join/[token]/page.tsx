@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand";
+import { SubmitButton } from "@/components/submit-button";
 import { db } from "@/prisma/db";
 import { getCurrentUser } from "@/lib/auth";
 import { acceptInviteAction } from "./actions";
@@ -83,12 +84,14 @@ export default async function JoinPage({
     >
       <form action={acceptInviteAction} className="mt-6">
         <input type="hidden" name="token" value={token} />
-        <button
-          type="submit"
+        <SubmitButton
+          pendingText="Joining…"
+          loadingMessage="Accepting invite…"
+          successMessage={null}
           className="w-full rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 transition-colors"
         >
           Accept invite
-        </button>
+        </SubmitButton>
       </form>
     </Message>
   );

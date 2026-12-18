@@ -12,6 +12,7 @@ import {
   togglePropertyActiveAction,
 } from "./actions";
 import { CopyButton } from "@/components/copy-button";
+import { SubmitButton } from "@/components/submit-button";
 import { resolveOrgGuestBaseUrl } from "@/lib/guest-url";
 
 const inputClass =
@@ -19,10 +20,13 @@ const inputClass =
 
 export default async function PropertyDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   const { id } = await params;
+  const { saved } = await searchParams;
   const { org } = await requireMembership();
 
   const property = await db.orm.public.Property.where({
@@ -97,8 +101,10 @@ export default async function PropertyDetailPage({
         <form action={togglePropertyActiveAction} className="mt-3">
           <input type="hidden" name="propertyId" value={property.id} />
           <input type="hidden" name="active" value={property.isActive ? "false" : "true"} />
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Updating…"
+            loadingMessage="Updating guest page…"
+            successMessage="Guest page updated."
             className={`text-xs font-medium underline ${
               property.isActive ? "text-amber-700" : "text-green-700"
             }`}
@@ -106,7 +112,7 @@ export default async function PropertyDetailPage({
             {property.isActive
               ? "Pause guest page (guests see a 404)"
               : "Turn guest page back on"}
-          </button>
+          </SubmitButton>
         </form>
       </div>
 
@@ -125,19 +131,24 @@ export default async function PropertyDetailPage({
             </div>
             <form action={syncIcalAction}>
               <input type="hidden" name="propertyId" value={property.id} />
-              <button
-                type="submit"
+              <SubmitButton
+                pendingText="Syncing…"
+                loadingMessage="Syncing calendar…"
+                successMessage="Calendar synced."
                 className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
               >
                 Sync Now
-              </button>
+              </SubmitButton>
             </form>
           </div>
         </div>
       )}
 
       {/* Direct Booking Page — Per-Property ON/OFF & Storefront Settings */}
-      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div
+        id="storefront"
+        className="mb-6 scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+      >
         <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
             <div className="flex items-center gap-2.5">
@@ -167,8 +178,10 @@ export default async function PropertyDetailPage({
               name="enabled"
               value={directBookingOn ? "false" : "true"}
             />
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Updating…"
+              loadingMessage="Updating booking page…"
+              successMessage="Booking page updated."
               className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
                 directBookingOn
                   ? "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-red-50 hover:border-red-200 hover:text-red-700"
@@ -176,9 +189,15 @@ export default async function PropertyDetailPage({
               }`}
             >
               {directBookingOn ? "Turn OFF booking page" : "Turn ON booking page"}
-            </button>
+            </SubmitButton>
           </form>
         </div>
+
+        {saved === "storefront" && (
+          <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+            Storefront details saved. Open the booking page to see them.
+          </p>
+        )}
 
         {directBookingOn && !property.nightlyRate && (
           <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900">
@@ -229,11 +248,15 @@ export default async function PropertyDetailPage({
               </label>
               <input
                 name="coverImageUrl"
-                type="url"
+                type="text"
                 defaultValue={property.coverImageUrl ?? ""}
-                placeholder="https://images.unsplash.com/..."
+                placeholder="https://images.unsplash.com/... or /images/cover.jpg"
                 className={inputClass}
               />
+              <p className="mt-1 text-xs text-slate-400">
+                Full link, or a link without https://. Leave empty to remove the
+                photo.
+              </p>
             </div>
           </div>
 
@@ -317,12 +340,14 @@ export default async function PropertyDetailPage({
             />
           </div>
 
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Saving…"
+            loadingMessage="Saving storefront details…"
+            successMessage="Storefront details saved."
             className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
           >
             Save booking page details
-          </button>
+          </SubmitButton>
         </form>
       </div>
 
@@ -587,12 +612,14 @@ export default async function PropertyDetailPage({
             </p>
           </div>
 
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Saving property…"
+            loadingMessage="Saving property…"
+            successMessage="Property saved."
             className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors"
           >
             Save property
-          </button>
+          </SubmitButton>
         </form>
         <p className="mt-3 text-xs text-slate-400 break-all">
           Guest page: /w/{property.slug}
@@ -613,12 +640,14 @@ export default async function PropertyDetailPage({
             <input name="startDate" type="date" required className={inputClass} />
             <input name="endDate" type="date" required className={inputClass} />
             <input name="nightlyRate" type="number" min={1} required placeholder="Rate ($)" className={inputClass} />
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Adding…"
+              loadingMessage="Adding seasonal rate…"
+              successMessage="Seasonal rate added."
               className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800"
             >
               Add rate
-            </button>
+            </SubmitButton>
           </form>
           {seasonalRates.length > 0 && (
             <ul className="divide-y divide-slate-100 text-xs">
@@ -632,9 +661,14 @@ export default async function PropertyDetailPage({
                   <form action={deleteSeasonalRateAction}>
                     <input type="hidden" name="propertyId" value={property.id} />
                     <input type="hidden" name="rateId" value={r.id} />
-                    <button type="submit" className="text-slate-400 hover:text-red-600">
+                    <SubmitButton
+                      pendingText="Removing…"
+                      loadingMessage="Removing seasonal rate…"
+                      successMessage="Seasonal rate removed."
+                      className="text-slate-400 hover:text-red-600"
+                    >
                       Remove
-                    </button>
+                    </SubmitButton>
                   </form>
                 </li>
               ))}

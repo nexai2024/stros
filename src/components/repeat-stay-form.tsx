@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import {
-  submitRepeatStayAction,
+import { submitRepeatStayAction,
   type RepeatStayResult,
 } from "@/app/w/[slug]/repeat-stay/actions";
+import { useToast } from "./toast-provider";
 
 interface Props {
   propertyId: string;
@@ -35,6 +35,7 @@ export function RepeatStayForm({
   defaultPhone = "",
 }: Props) {
   const [isPending, startTransition] = useTransition();
+  const { pushToast, updateToast } = useToast();
   const [result, setResult] = useState<RepeatStayResult | null>(null);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -42,8 +43,31 @@ export function RepeatStayForm({
     const formData = new FormData(e.currentTarget);
     formData.set("propertyId", propertyId);
 
+    const toastId = pushToast({
+      kind: "loading",
+      message: "Sending your request…",
+    });
     startTransition(async () => {
-      setResult(await submitRepeatStayAction(formData));
+      try {
+        const res = await submitRepeatStayAction(formData);
+        setResult(res);
+        if (res.success) {
+          updateToast(toastId, {
+            kind: "success",
+            message: res.datesTaken ? "Request saved. The host is notified." : "Request sent to the host.",
+          });
+        } else {
+          updateToast(toastId, {
+            kind: "error",
+            message: res.error ?? "Could not send your request. Try again.",
+          });
+        }
+      } catch {
+        updateToast(toastId, {
+          kind: "error",
+          message: "Could not send your request. Try again.",
+        });
+      }
     });
   }
 

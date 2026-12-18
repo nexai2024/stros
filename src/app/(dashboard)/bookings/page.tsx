@@ -3,6 +3,7 @@ import { db } from "@/prisma/db";
 import { toggleDirectBookingAction } from "@/app/(dashboard)/properties/[id]/actions";
 import Link from "next/link";
 import { CopyButton } from "@/components/copy-button";
+import { SubmitButton } from "@/components/submit-button";
 import {
   cancelBookingAction,
   captureSecurityDepositAction,
@@ -172,8 +173,10 @@ export default async function BookingsPage({
                       name="enabled"
                       value={p.directBookingEnabled ? "false" : "true"}
                     />
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Updating…"
+                      loadingMessage="Updating booking page…"
+                      successMessage="Booking page updated."
                       className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
                         p.directBookingEnabled
                           ? "border border-slate-200 bg-white text-slate-700 hover:bg-red-50 hover:text-red-700"
@@ -181,7 +184,7 @@ export default async function BookingsPage({
                       }`}
                     >
                       {p.directBookingEnabled ? "Turn OFF" : "Turn ON"}
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </div>
@@ -227,6 +230,14 @@ export default async function BookingsPage({
                     {new Date(b.checkIn).toLocaleDateString()} →{" "}
                     {new Date(b.checkOut).toLocaleDateString()}
                     <p className="text-xs text-zinc-400">{b.guests} guests</p>
+                    {(b.arrivalTime || b.carCount !== null) && (
+                      <p className="mt-1 text-xs font-medium text-blue-700">
+                        {b.arrivalTime ? `Arrival ${b.arrivalTime}` : "Arrival time not set"}
+                        {b.carCount !== null
+                          ? ` · ${b.carCount} car${b.carCount === 1 ? "" : "s"}`
+                          : ""}
+                      </p>
+                    )}
                   </td>
                   <td className="px-5 py-3 text-slate-700 whitespace-nowrap">
                     <p className="font-semibold text-slate-900">
@@ -288,12 +299,14 @@ export default async function BookingsPage({
                       {b.status !== "confirmed" && (
                         <form action={confirmBookingAction}>
                           <input type="hidden" name="bookingId" value={b.id} />
-                          <button
-                            type="submit"
+                          <SubmitButton
+                            pendingText="Confirming…"
+                            loadingMessage="Confirming booking…"
+                            successMessage="Booking confirmed."
                             className="text-xs font-semibold text-emerald-700 hover:underline"
                           >
                             ✓ Confirm
-                          </button>
+                          </SubmitButton>
                         </form>
                       )}
                       {b.status === "confirmed" &&
@@ -302,33 +315,39 @@ export default async function BookingsPage({
                           <>
                             <form action={sendBalanceLinkAction}>
                               <input type="hidden" name="bookingId" value={b.id} />
-                              <button
-                                type="submit"
+                              <SubmitButton
+                                pendingText="Sending…"
+                                loadingMessage="Sending balance link…"
+                                successMessage="Balance link sent."
                                 className="text-xs font-semibold text-blue-600 hover:underline"
                               >
                                 Email balance link
-                              </button>
+                              </SubmitButton>
                             </form>
                             <form action={createBalancePaymentLinkAction}>
                               <input type="hidden" name="bookingId" value={b.id} />
-                              <button
-                                type="submit"
+                              <SubmitButton
+                                pendingText="Creating…"
+                                loadingMessage="Creating payment link…"
+                                successMessage={null}
                                 className="text-xs font-semibold text-emerald-700 hover:underline"
                               >
                                 Copy payment link
-                              </button>
+                              </SubmitButton>
                             </form>
                           </>
                         )}
                       {b.status === "pending_deposit" && b.depositAmount > 0 && (
                         <form action={createBalancePaymentLinkAction}>
                           <input type="hidden" name="bookingId" value={b.id} />
-                          <button
-                            type="submit"
+                          <SubmitButton
+                            pendingText="Creating…"
+                            loadingMessage="Creating deposit link…"
+                            successMessage={null}
                             className="text-xs font-semibold text-emerald-700 hover:underline"
                           >
                             Copy deposit link
-                          </button>
+                          </SubmitButton>
                         </form>
                       )}
                       {b.status === "confirmed" &&
@@ -336,45 +355,53 @@ export default async function BookingsPage({
                         b.securityDepositStatus === "none" && (
                           <form action={sendSecurityDepositLinkAction}>
                             <input type="hidden" name="bookingId" value={b.id} />
-                            <button
-                              type="submit"
+                            <SubmitButton
+                              pendingText="Sending…"
+                              loadingMessage="Sending hold request…"
+                              successMessage="Hold request sent."
                               className="text-xs font-semibold text-indigo-600 hover:underline"
                             >
                               Request ${Math.round(b.securityDepositAmount / 100)} hold
-                            </button>
+                            </SubmitButton>
                           </form>
                         )}
                       {b.securityDepositStatus === "authorized" && (
                         <>
                           <form action={releaseSecurityDepositAction}>
                             <input type="hidden" name="bookingId" value={b.id} />
-                            <button
-                              type="submit"
+                            <SubmitButton
+                              pendingText="Releasing…"
+                              loadingMessage="Releasing hold…"
+                              successMessage="Hold released."
                               className="text-xs font-semibold text-emerald-700 hover:underline"
                             >
                               Release hold
-                            </button>
+                            </SubmitButton>
                           </form>
                           <form action={captureSecurityDepositAction}>
                             <input type="hidden" name="bookingId" value={b.id} />
-                            <button
-                              type="submit"
+                            <SubmitButton
+                              pendingText="Capturing…"
+                              loadingMessage="Capturing hold…"
+                              successMessage="Hold captured."
                               className="text-xs font-semibold text-red-600 hover:underline"
                             >
                               Capture hold
-                            </button>
+                            </SubmitButton>
                           </form>
                         </>
                       )}
                       {b.status !== "cancelled" && (
                         <form action={cancelBookingAction}>
                           <input type="hidden" name="bookingId" value={b.id} />
-                          <button
-                            type="submit"
+                          <SubmitButton
+                            pendingText="Cancelling…"
+                            loadingMessage="Cancelling booking…"
+                            successMessage="Booking cancelled."
                             className="text-xs font-medium text-slate-500 hover:text-red-600 hover:underline"
                           >
                             Cancel
-                          </button>
+                          </SubmitButton>
                         </form>
                       )}
                     </div>

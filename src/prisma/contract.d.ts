@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'300a01ce988d96197dfcc6f82a0abc7d5ddf10b99479c8ce5843a145293dfdc4'>;
+  StorageHashBase<'0f9883468801ff0a0da2cfb164e541ef544d327d1ca34c5373a577c6af18aabe'>;
 export type ExecutionHash =
   ExecutionHashBase<'b429c4a4a02d4df8cf9415e44c5b69a69edd0410f5ff802594c3d680e21be3b0'>;
 export type ProfileHash =
@@ -325,11 +325,13 @@ export namespace Models {
     agreementSignedAt: FieldOutputTypes['public']['Booking']['agreementSignedAt'];
     agreementSignedIp: FieldOutputTypes['public']['Booking']['agreementSignedIp'];
     agreementSignedName: FieldOutputTypes['public']['Booking']['agreementSignedName'];
+    arrivalTime: FieldOutputTypes['public']['Booking']['arrivalTime'];
     arrivedAt: FieldOutputTypes['public']['Booking']['arrivedAt'];
     balanceAmount: FieldOutputTypes['public']['Booking']['balanceAmount'];
     balanceDueAt: FieldOutputTypes['public']['Booking']['balanceDueAt'];
     balancePaidAt: FieldOutputTypes['public']['Booking']['balancePaidAt'];
     balanceStripeSessionId: FieldOutputTypes['public']['Booking']['balanceStripeSessionId'];
+    carCount: FieldOutputTypes['public']['Booking']['carCount'];
     checkIn: FieldOutputTypes['public']['Booking']['checkIn'];
     checkInStatus: FieldOutputTypes['public']['Booking']['checkInStatus'];
     checkOut: FieldOutputTypes['public']['Booking']['checkOut'];
@@ -580,6 +582,8 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_Stay = {
+    arrivalTime: FieldOutputTypes['public']['Stay']['arrivalTime'];
+    carCount: FieldOutputTypes['public']['Stay']['carCount'];
     channel: FieldOutputTypes['public']['Stay']['channel'];
     checkIn: FieldOutputTypes['public']['Stay']['checkIn'];
     checkOut: FieldOutputTypes['public']['Stay']['checkOut'];
@@ -939,6 +943,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly arrivalTime: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly arrivedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -973,6 +983,12 @@ type ContractBase = Omit<
                 readonly balanceStripeSessionId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly carCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -2576,6 +2592,18 @@ type ContractBase = Omit<
             };
             readonly Stay: {
               columns: {
+                readonly arrivalTime: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly carCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly channel: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -3952,6 +3980,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly arrivalTime: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly arrivedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -3983,6 +4015,10 @@ type ContractBase = Omit<
               readonly balanceStripeSessionId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly carCount: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly checkIn: {
                 readonly nullable: false;
@@ -4109,11 +4145,13 @@ type ContractBase = Omit<
                 readonly agreementSignedAt: { readonly column: 'agreementSignedAt' };
                 readonly agreementSignedIp: { readonly column: 'agreementSignedIp' };
                 readonly agreementSignedName: { readonly column: 'agreementSignedName' };
+                readonly arrivalTime: { readonly column: 'arrivalTime' };
                 readonly arrivedAt: { readonly column: 'arrivedAt' };
                 readonly balanceAmount: { readonly column: 'balanceAmount' };
                 readonly balanceDueAt: { readonly column: 'balanceDueAt' };
                 readonly balancePaidAt: { readonly column: 'balancePaidAt' };
                 readonly balanceStripeSessionId: { readonly column: 'balanceStripeSessionId' };
+                readonly carCount: { readonly column: 'carCount' };
                 readonly checkIn: { readonly column: 'checkIn' };
                 readonly checkInStatus: { readonly column: 'checkInStatus' };
                 readonly checkOut: { readonly column: 'checkOut' };
@@ -5442,6 +5480,14 @@ type ContractBase = Omit<
           };
           readonly Stay: {
             readonly fields: {
+              readonly arrivalTime: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly carCount: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly channel: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -5545,6 +5591,8 @@ type ContractBase = Omit<
               readonly table: 'Stay';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly arrivalTime: { readonly column: 'arrivalTime' };
+                readonly carCount: { readonly column: 'carCount' };
                 readonly channel: { readonly column: 'channel' };
                 readonly checkIn: { readonly column: 'checkIn' };
                 readonly checkOut: { readonly column: 'checkOut' };

@@ -2,6 +2,7 @@ import { requireOwner } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { WEBHOOK_EVENTS } from "@/lib/webhooks";
 import { createWebhookAction, deleteWebhookAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function WebhooksPage() {
   const { org } = await requireOwner();
@@ -59,12 +60,14 @@ export default async function WebhooksPage() {
             ))}
           </div>
         </div>
-        <button
-          type="submit"
+        <SubmitButton
+          pendingText="Creating…"
+          loadingMessage="Creating webhook…"
+          successMessage="Webhook created."
           className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
         >
           Create webhook
-        </button>
+        </SubmitButton>
       </form>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
@@ -97,12 +100,14 @@ export default async function WebhooksPage() {
                   </div>
                   <form action={deleteWebhookAction}>
                     <input type="hidden" name="endpointId" value={ep.id} />
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Deleting…"
+                      loadingMessage="Deleting webhook…"
+                      successMessage="Webhook deleted."
                       className="text-xs font-medium text-slate-400 hover:text-red-600"
                     >
                       Delete
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </li>

@@ -1,10 +1,10 @@
 import { db } from "@/prisma/db";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { createBookingAction, joinWaitlistAction } from "./actions";
 import { stripeConfigured } from "@/lib/stripe";
 import { BrandMark } from "@/components/brand";
 import { guestBrandColor } from "@/lib/brand";
+import { DirectBookingForm } from "@/components/direct-booking-form";
 
 const ERROR_TEXT: Record<string, string> = {
   contact: "Add your name and a valid email.",
@@ -16,15 +16,10 @@ const ERROR_TEXT: Record<string, string> = {
   taken: "Those dates are taken. Join the waitlist below to be notified if they open!",
   agreement: "Please review and sign the rental agreement before booking.",
   closed: "Direct booking is not open for this property.",
+  no_rate: "Nightly pricing is not set for this property yet.",
   unavailable: "This property is not available.",
   cancelled: "Payment was cancelled. No money was taken.",
 };
-
-const money = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
 
 export const dynamic = "force-dynamic";
 
@@ -66,11 +61,29 @@ export default async function BookPage({
   const open =
     (property.directBookingEnabled || wifiPage.directBookingEnabled) &&
     Boolean(property.nightlyRate);
-  const minDate = new Date().toISOString().slice(0, 10);
-  const depositPercent = Math.min(100, Math.max(1, wifiPage.depositPercent));
+  const depositPercent = Math.min(
+    100,
+    Math.max(1, property.depositPercent || wifiPage.depositPercent || 20)
+  );
 
-  const shell =
-    "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
+  const [stays, bookings, seasonalRates] = await Promise.all([
+    db.orm.public.Stay.where({ propertyId: property.id, status: "confirmed" }).all(),
+    db.orm.public.Booking.where({ propertyId: property.id }).all(),
+    db.orm.public.SeasonalRate.where({ propertyId: property.id }).all(),
+  ]);
+
+  const busyRanges = [
+    ...stays.map((s) => ({
+      start: new Date(s.checkIn).toISOString().slice(0, 10),
+      end: new Date(s.checkOut).toISOString().slice(0, 10),
+    })),
+    ...bookings
+      .filter((b) => b.status !== "cancelled")
+      .map((b) => ({
+        start: new Date(b.checkIn).toISOString().slice(0, 10),
+        end: new Date(b.checkOut).toISOString().slice(0, 10),
+      })),
+  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100/80 text-slate-900 flex flex-col items-center justify-center px-4 py-10">
@@ -124,52 +137,6 @@ export default async function BookPage({
           </p>
         )}
 
-        {/* Waitlist Form when dates are taken */}
-        {error === "taken" && (
-          <form
-            action={joinWaitlistAction}
-            className="mb-6 rounded-2xl border border-blue-200 bg-blue-50/50 p-4 space-y-3"
-          >
-            <input type="hidden" name="slug" value={property.slug} />
-            <p className="text-sm font-semibold text-slate-900">
-              Join the Date Waitlist
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                name="checkIn"
-                type="date"
-                required
-                defaultValue={checkIn ?? ""}
-                min={minDate}
-                className={shell}
-              />
-              <input
-                name="checkOut"
-                type="date"
-                required
-                defaultValue={checkOut ?? ""}
-                min={minDate}
-                className={shell}
-              />
-            </div>
-            <input name="name" placeholder="Your name" className={shell} />
-            <input
-              name="email"
-              type="email"
-              required
-              placeholder="you@example.com"
-              className={shell}
-            />
-            <button
-              type="submit"
-              className="w-full rounded-xl py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-95"
-              style={{ backgroundColor: brandColor }}
-            >
-              Notify me if these dates open
-            </button>
-          </form>
-        )}
-
         {!open ? (
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600 space-y-3">
             <p>This home does not take direct bookings right now.</p>
@@ -182,149 +149,32 @@ export default async function BookPage({
             </Link>
           </div>
         ) : (
-          <form action={createBookingAction} className="space-y-4">
-            <input type="hidden" name="slug" value={property.slug} />
-
-            {/* Rate summary */}
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs text-slate-600 space-y-1">
-              <p>
-                <strong className="text-slate-900">
-                  {money.format((property.nightlyRate ?? 0) / 100)}/night
-                </strong>{" "}
-                weekday
-                {property.weekendNightlyRate
-                  ? ` · ${money.format(property.weekendNightlyRate / 100)}/night Fri/Sat`
-                  : ""}
-              </p>
-              <p>
-                Min stay: {property.minNights} nights
-                {property.cleaningFee > 0
-                  ? ` · Cleaning: ${money.format(property.cleaningFee / 100)}`
-                  : ""}
-                {property.taxRatePercent > 0
-                  ? ` · Tax: ${property.taxRatePercent}%`
-                  : ""}
-              </p>
-              {property.securityDepositAmount > 0 && (
-                <p>
-                  Refundable security deposit hold:{" "}
-                  {money.format(property.securityDepositAmount / 100)}
-                </p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Check-in
-                </label>
-                <input
-                  name="checkIn"
-                  type="date"
-                  required
-                  min={minDate}
-                  className={shell}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Check-out
-                </label>
-                <input
-                  name="checkOut"
-                  type="date"
-                  required
-                  min={minDate}
-                  className={shell}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Guests
-                </label>
-                <input
-                  name="guests"
-                  type="number"
-                  min={1}
-                  max={12}
-                  defaultValue={2}
-                  className={shell}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Promo / Referral code
-                </label>
-                <input
-                  name="promoCode"
-                  type="text"
-                  defaultValue={(promo ?? "").toUpperCase()}
-                  placeholder="Optional"
-                  className={`${shell} uppercase font-mono`}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Your name *
-              </label>
-              <input name="name" type="text" required className={shell} />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Email *
-              </label>
-              <input name="email" type="email" required className={shell} />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Phone <span className="text-slate-400 font-normal">(optional)</span>
-              </label>
-              <input name="phone" type="tel" className={shell} />
-            </div>
-
-            {property.rentalAgreementText && (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
-                <p className="text-xs font-semibold text-slate-900">
-                  Short-Term Rental Agreement
-                </p>
-                <p className="max-h-24 overflow-y-auto text-xs text-slate-600 whitespace-pre-line leading-relaxed">
-                  {property.rentalAgreementText}
-                </p>
-                <input
-                  name="agreementSignedName"
-                  required
-                  placeholder="Type your full name to e-sign *"
-                  className={shell}
-                />
-                <label className="flex items-start gap-2 text-xs text-slate-600">
-                  <input
-                    type="checkbox"
-                    name="agreed"
-                    required
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-blue-600"
-                  />
-                  <span>I have read and agree to the rental agreement.</span>
-                </label>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              className="w-full rounded-xl py-3.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
-              style={{ backgroundColor: brandColor }}
-            >
-              {stripeConfigured()
-                ? `Pay ${depositPercent}% deposit`
-                : "Reserve these dates"}
-            </button>
-          </form>
+          <DirectBookingForm
+            slug={property.slug}
+            returnBase={`/w/${property.slug}/book`}
+            brandColor={brandColor}
+            nightlyRate={property.nightlyRate ?? 0}
+            weekendNightlyRate={property.weekendNightlyRate}
+            cleaningFee={property.cleaningFee}
+            taxRatePercent={property.taxRatePercent}
+            minNights={property.minNights}
+            maxGuests={property.maxGuests}
+            depositPercent={depositPercent}
+            securityDepositAmount={property.securityDepositAmount}
+            rentalAgreementText={property.rentalAgreementText}
+            stripeReady={stripeConfigured()}
+            busyRanges={busyRanges}
+            seasonalRates={seasonalRates.map((r) => ({
+              label: r.label,
+              startDate: new Date(r.startDate).toISOString().slice(0, 10),
+              endDate: new Date(r.endDate).toISOString().slice(0, 10),
+              nightlyRate: r.nightlyRate,
+              minNights: r.minNights,
+            }))}
+            initialCheckIn={checkIn}
+            initialCheckOut={checkOut}
+            initialPromo={promo}
+          />
         )}
 
         <p className="mt-6 text-center text-xs text-slate-500">

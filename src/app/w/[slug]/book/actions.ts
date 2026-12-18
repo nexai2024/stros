@@ -23,6 +23,64 @@ function startOfTodayUtc() {
   );
 }
 
+interface ResolvedPromo {
+  promo: PromoInput;
+  promoRecordId: string | null;
+  referredByGuestId: string | null;
+}
+
+async function resolvePromo(organizationId: string, rawCode: string): Promise<ResolvedPromo | null> {
+  const code = rawCode.trim().toUpperCase();
+  if (!code) return null;
+
+  const dbPromo = await db.orm.public.PromoCode.where({
+    organizationId,
+    code,
+    isActive: true,
+  }).first();
+
+  if (
+    dbPromo &&
+    (!dbPromo.expiresAt || dbPromo.expiresAt > new Date()) &&
+    (!dbPromo.maxUses || dbPromo.usedCount < dbPromo.maxUses)
+  ) {
+    return {
+      promo: { code: dbPromo.code, type: dbPromo.type, value: dbPromo.value },
+      promoRecordId: dbPromo.id,
+      referredByGuestId: null,
+    };
+  }
+
+  const refGuest = await db.orm.public.Guest.where({
+    organizationId,
+    referralCode: code,
+  }).first();
+  if (refGuest) {
+    return {
+      promo: { code, type: "fixed", value: 5000 }, // $50 referral perk
+      promoRecordId: null,
+      referredByGuestId: refGuest.id,
+    };
+  }
+
+  return null;
+}
+
+/** Check a promo or referral code before the guest submits the form. */
+export async function lookupPromoCodeAction(
+  slug: string,
+  rawCode: string
+): Promise<PromoInput | null> {
+  const code = rawCode.trim().toUpperCase();
+  if (!slug || !code) return null;
+
+  const property = await db.orm.public.Property.where({ slug }).first();
+  if (!property || !property.isActive) return null;
+
+  const resolved = await resolvePromo(property.organizationId, code);
+  return resolved?.promo ?? null;
+}
+
 export async function createBookingAction(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
   const rawReturnBase = String(formData.get("returnBase") ?? "");
@@ -75,35 +133,12 @@ export async function createBookingAction(formData: FormData) {
   }
 
   // Check promo code or guest referral code
-  let promo: PromoInput | null = null;
-  let promoRecordId: string | null = null;
-  let referredByGuestId: string | null = null;
-
-  if (promoRaw) {
-    const dbPromo = await db.orm.public.PromoCode.where({
-      organizationId: property.organizationId,
-      code: promoRaw,
-      isActive: true,
-    }).first();
-
-    if (
-      dbPromo &&
-      (!dbPromo.expiresAt || dbPromo.expiresAt > new Date()) &&
-      (!dbPromo.maxUses || dbPromo.usedCount < dbPromo.maxUses)
-    ) {
-      promo = { code: dbPromo.code, type: dbPromo.type, value: dbPromo.value };
-      promoRecordId = dbPromo.id;
-    } else {
-      const refGuest = await db.orm.public.Guest.where({
-        organizationId: property.organizationId,
-        referralCode: promoRaw,
-      }).first();
-      if (refGuest) {
-        promo = { code: promoRaw, type: "fixed", value: 5000 }; // $50 referral perk
-        referredByGuestId = refGuest.id;
-      }
-    }
-  }
+  const resolvedPromo = promoRaw
+    ? await resolvePromo(property.organizationId, promoRaw)
+    : null;
+  const promo = resolvedPromo?.promo ?? null;
+  const promoRecordId = resolvedPromo?.promoRecordId ?? null;
+  const referredByGuestId = resolvedPromo?.referredByGuestId ?? null;
 
   const quote = calculateStayQuote({
     checkIn,

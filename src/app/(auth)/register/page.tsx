@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand";
+import { SubmitButton } from "@/components/submit-button";
 import { registerAction } from "./actions";
 import { safeNextPath } from "@/lib/auth";
 
@@ -106,12 +107,14 @@ export default async function RegisterPage({
             />
           </div>
 
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Creating account…"
+            loadingMessage="Creating your account…"
+            successMessage={null}
             className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700 transition-colors"
           >
             Create account
-          </button>
+          </SubmitButton>
         </form>
       </div>
 

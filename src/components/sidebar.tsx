@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand";
 import { usePathname, useRouter } from "next/navigation";
+import { SubmitButton } from "./submit-button";
 import { useState } from "react";
 
 type Role = "owner" | "cohost" | "cleaner";
@@ -220,8 +221,10 @@ export function Sidebar({ orgName, role, enabledModules, properties }: Props) {
           </span>
         </div>
         <form method="POST" action="/logout">
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Signing out…"
+            loadingMessage="Signing out…"
+            successMessage={null}
             className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
           >
             <svg
@@ -238,7 +241,7 @@ export function Sidebar({ orgName, role, enabledModules, properties }: Props) {
               />
             </svg>
             Sign out
-          </button>
+          </SubmitButton>
         </form>
       </div>
     </div>

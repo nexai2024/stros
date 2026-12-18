@@ -7,6 +7,7 @@ import {
   startOfUtcDay,
 } from "@/lib/occupancy";
 import { sendGapOfferAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 const inputClass =
   "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500";
@@ -258,12 +259,14 @@ export default async function GapsPage({
                 opt-out. One send goes to at most 200.
               </p>
 
-              <button
-                type="submit"
+              <SubmitButton
+                pendingText="Sending…"
+                loadingMessage="Sending gap offer…"
+                successMessage={null}
                 className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
               >
                 Send gap offer
-              </button>
+              </SubmitButton>
             </form>
           )}
 

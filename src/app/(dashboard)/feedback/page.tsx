@@ -1,6 +1,7 @@
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { resolveFeedbackAction } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export default async function FeedbackPage() {
   const { org } = await requireManager();
@@ -97,12 +98,14 @@ export default async function FeedbackPage() {
                   name="status"
                   value={item.status === "resolved" ? "open" : "resolved"}
                 />
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingText="Saving…"
+                  loadingMessage="Saving feedback update…"
+                  successMessage="Feedback updated."
                   className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
                 >
                   {item.status === "resolved" ? "Reopen" : "Mark resolved"}
-                </button>
+                </SubmitButton>
               </form>
             </div>
           ))}

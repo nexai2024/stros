@@ -1,5 +1,6 @@
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
+import { SubmitButton } from "@/components/submit-button";
 import {
   createPromoCodeAction,
   createUpsellAction,
@@ -79,12 +80,14 @@ export default async function PromosPage() {
             placeholder="Max uses (opt)"
             className={inputClass}
           />
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Adding…"
+            loadingMessage="Adding promo code…"
+            successMessage="Promo code added."
             className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
           >
             Add code
-          </button>
+          </SubmitButton>
         </form>
 
         {promos.length === 0 ? (
@@ -112,8 +115,10 @@ export default async function PromosPage() {
                 </div>
                 <form action={togglePromoCodeAction}>
                   <input type="hidden" name="promoId" value={p.id} />
-                  <button
-                    type="submit"
+                  <SubmitButton
+                    pendingText="Saving…"
+                    loadingMessage="Updating promo code…"
+                    successMessage="Promo code updated."
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${
                       p.isActive
                         ? "bg-emerald-50 text-emerald-700"
@@ -121,7 +126,7 @@ export default async function PromosPage() {
                     }`}
                   >
                     {p.isActive ? "Active" : "Paused"}
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}
@@ -170,12 +175,14 @@ export default async function PromosPage() {
               placeholder="Price ($)"
               className={inputClass}
             />
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Adding…"
+              loadingMessage="Adding upsell…"
+              successMessage="Upsell added."
               className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
             >
               Add upsell
-            </button>
+            </SubmitButton>
           </form>
         )}
 
@@ -202,12 +209,14 @@ export default async function PromosPage() {
                 </div>
                 <form action={deleteUpsellAction}>
                   <input type="hidden" name="upsellId" value={u.id} />
-                  <button
-                    type="submit"
+                  <SubmitButton
+                    pendingText="Removing…"
+                    loadingMessage="Removing upsell…"
+                    successMessage="Upsell removed."
                     className="text-xs font-medium text-slate-400 hover:text-red-600"
                   >
                     Remove
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}

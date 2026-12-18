@@ -110,11 +110,19 @@ export default async function StatementPage() {
 
   return (
     <div className="max-w-4xl">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Owner statement</h1>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Nights, repeat stays and the OTA fees you kept. Last 12 months.
-        </p>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Owner statement</h1>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Nights, repeat stays and the OTA fees you kept. Last 12 months.
+          </p>
+        </div>
+        <a
+          href="/statement/tax-export"
+          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Download tax CSV
+        </a>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -241,6 +249,12 @@ export default async function StatementPage() {
         The fee saving uses a 15% OTA fee on repeat nights. It is an estimate,
         not an invoice. Repeat nights are nights from guests with more than one
         stay or booking in {org.name}.
+      </p>
+
+      <p className="mt-4 text-xs text-slate-500 leading-relaxed">
+        The tax CSV lists confirmed direct bookings with tax, grouped by stay
+        month (check-in) and property. Tax uses each property&apos;s current tax
+        rate. Add <code>?year=2026</code> to the link to export one year.
       </p>
     </div>
   );

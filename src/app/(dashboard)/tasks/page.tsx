@@ -2,6 +2,7 @@ import { requireMembership } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import Link from "next/link";
 import { TaskPhotoForm } from "@/components/task-photo-form";
+import { SubmitButton } from "@/components/submit-button";
 import {
   createTaskAction,
   deleteTaskAction,
@@ -82,12 +83,14 @@ export default async function TasksPage() {
                 className={`${inputClass} sm:col-span-2`}
               />
             </div>
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Adding…"
+              loadingMessage="Adding task…"
+              successMessage="Task added."
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 transition-colors"
             >
               Add task
-            </button>
+            </SubmitButton>
           </form>
 
           <div className="space-y-5">
@@ -109,12 +112,14 @@ export default async function TasksPage() {
                     </div>
                     <form action={resetTurnoverAction}>
                       <input type="hidden" name="propertyId" value={property.id} />
-                      <button
-                        type="submit"
+                      <SubmitButton
+                        pendingText="Resetting…"
+                        loadingMessage="Resetting tasks…"
+                        successMessage="Turnover tasks reset."
                         className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
                       >
                         Reset for next turnover
-                      </button>
+                      </SubmitButton>
                     </form>
                   </div>
 
@@ -128,8 +133,10 @@ export default async function TasksPage() {
                         <li key={task.id} className="flex items-start gap-3 px-5 py-3">
                           <form action={toggleTaskAction}>
                             <input type="hidden" name="taskId" value={task.id} />
-                            <button
-                              type="submit"
+                            <SubmitButton
+                              pendingText=""
+                              loadingMessage="Updating task…"
+                              successMessage="Task updated."
                               aria-label={task.status === "done" ? "Mark open" : "Mark done"}
                               className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded-full border text-xs ${
                                 task.status === "done"
@@ -138,7 +145,7 @@ export default async function TasksPage() {
                               }`}
                             >
                               ✓
-                            </button>
+                            </SubmitButton>
                           </form>
 
                           <div className="min-w-0 flex-1">
@@ -184,12 +191,14 @@ export default async function TasksPage() {
                                   </a>
                                   <form action={removeTaskPhotoAction}>
                                     <input type="hidden" name="taskId" value={task.id} />
-                                    <button
-                                      type="submit"
+                                    <SubmitButton
+                                      pendingText="Removing…"
+                                      loadingMessage="Removing photo…"
+                                      successMessage="Photo removed."
                                       className="text-slate-400 hover:text-red-600"
                                     >
                                       Remove
-                                    </button>
+                                    </SubmitButton>
                                   </form>
                                 </div>
                               </div>
@@ -217,23 +226,27 @@ export default async function TasksPage() {
                                 placeholder="Flag maintenance / restock issue..."
                                 className="rounded-lg border border-slate-200 px-2 py-1 text-xs flex-1 min-w-[160px]"
                               />
-                              <button
-                                type="submit"
+                              <SubmitButton
+                                pendingText="Saving…"
+                                loadingMessage="Saving report…"
+                                successMessage="Report saved."
                                 className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                               >
                                 Save report
-                              </button>
+                              </SubmitButton>
                             </form>
                           </div>
 
                           <form action={deleteTaskAction}>
                             <input type="hidden" name="taskId" value={task.id} />
-                            <button
-                              type="submit"
+                            <SubmitButton
+                              pendingText="Deleting…"
+                              loadingMessage="Deleting task…"
+                              successMessage="Task deleted."
                               className="text-xs text-zinc-400 hover:text-red-600 transition-colors"
                             >
                               Delete
-                            </button>
+                            </SubmitButton>
                           </form>
                         </li>
                       ))}

@@ -1,6 +1,7 @@
 import { requireManager } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import Link from "next/link";
+import { SubmitButton } from "@/components/submit-button";
 import {
   markInquiryBookedAction,
   markInquiryContactedAction,
@@ -227,12 +228,14 @@ export default async function InquiriesPage({
                             <option value="booked">Booked</option>
                             <option value="declined">Declined</option>
                           </select>
-                          <button
-                            type="submit"
+                          <SubmitButton
+                            pendingText="Saving…"
+                            loadingMessage="Saving inquiry…"
+                            successMessage="Inquiry saved."
                             className="rounded-lg border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-white"
                           >
                             Save
-                          </button>
+                          </SubmitButton>
                         </div>
                         <textarea
                           name="notes"
@@ -247,33 +250,39 @@ export default async function InquiriesPage({
                         {i.status !== "booked" && i.checkIn && i.checkOut && (
                           <form action={sendQuickQuoteAction}>
                             <input type="hidden" name="inquiryId" value={i.id} />
-                            <button
-                              type="submit"
+                            <SubmitButton
+                              pendingText="Sending…"
+                              loadingMessage="Sending quote and pay link…"
+                              successMessage="Quote and pay link sent."
                               className="rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700 transition-colors"
                             >
                               Send Quote &amp; Pay Link
-                            </button>
+                            </SubmitButton>
                           </form>
                         )}
                         {i.status !== "booked" && (
                           <>
                             <form action={markInquiryContactedAction}>
                               <input type="hidden" name="inquiryId" value={i.id} />
-                              <button
-                                type="submit"
+                              <SubmitButton
+                                pendingText="Saving…"
+                                loadingMessage="Updating inquiry…"
+                                successMessage="Inquiry marked contacted."
                                 className="text-xs font-medium text-blue-700 hover:underline"
                               >
                                 Mark contacted
-                              </button>
+                              </SubmitButton>
                             </form>
                             <form action={markInquiryBookedAction}>
                               <input type="hidden" name="inquiryId" value={i.id} />
-                              <button
-                                type="submit"
+                              <SubmitButton
+                                pendingText="Saving…"
+                                loadingMessage="Updating inquiry…"
+                                successMessage="Inquiry marked booked."
                                 className="text-xs font-medium text-emerald-700 hover:underline"
                               >
                                 Mark booked
-                              </button>
+                              </SubmitButton>
                             </form>
                           </>
                         )}

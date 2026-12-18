@@ -2,6 +2,7 @@ import { requireMembership } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import Link from "next/link";
 import { syncIcalAction } from "@/app/(dashboard)/properties/[id]/actions";
+import { SubmitButton } from "@/components/submit-button";
 
 function parseMonthParam(raw?: string): { year: number; month: number } {
   if (raw && /^\d{4}-\d{2}$/.test(raw)) {
@@ -321,12 +322,14 @@ export default async function CalendarPage({
                       {p.icalUrl ? (
                         <form action={syncIcalAction}>
                           <input type="hidden" name="propertyId" value={p.id} />
-                          <button
-                            type="submit"
+                          <SubmitButton
+                            pendingText="Syncing…"
+                            loadingMessage="Syncing calendar…"
+                            successMessage="Calendar synced."
                             className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
                           >
                             Sync iCal
-                          </button>
+                          </SubmitButton>
                         </form>
                       ) : (
                         <Link

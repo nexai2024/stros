@@ -205,6 +205,8 @@ model Stay {
   channel         String       @default("direct") // airbnb | vrbo | direct | other
   status          String       @default("confirmed") // confirmed | cancelled | completed
   externalId      String?      // iCal UID or PMS reservation ID
+  arrivalTime     String?      // guest arrival time (HH:MM)
+  carCount        Int?         // number of guest vehicles
 
   createdAt       DateTime     @default(now()) @onCreate(now())
   updatedAt       temporal.UpdatedAt
@@ -371,6 +373,8 @@ model Booking {
   checkInStatus          String    @default("pending") // pending | arrived | checked_out
   arrivedAt              DateTime?
   checkedOutAt           DateTime?
+  arrivalTime            String?   // guest arrival time (HH:MM)
+  carCount               Int?      // number of guest vehicles
   status                 String    @default("pending_deposit") // pending_deposit | confirmed | cancelled
   stripeSessionId        String?
   createdAt      DateTime @default(now()) @onCreate(now())

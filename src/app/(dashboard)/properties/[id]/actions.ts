@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireMembership } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { syncPropertyIcal } from "@/lib/ical";
@@ -11,6 +12,26 @@ function clean(value: FormDataEntryValue | null) {
 
 function validUrl(value: string) {
   return !value || value.startsWith("http://") || value.startsWith("https://");
+}
+
+// A pasted photo link often has no scheme ("unsplash.com/photo-123"). Accept
+// a full link, a link without "https://", or a site path ("/images/a.jpg").
+function normalizeImageUrl(raw: string): string | null {
+  let url = raw.trim();
+  if (url.startsWith("//")) url = `https:${url}`;
+  else if (url.startsWith("/")) return url;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) {
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(url)) return null;
+    url = `https://${url}`;
+  }
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "http:" || parsed.protocol === "https:"
+      ? url
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 function parseDollarsToCents(raw: string): number | null {
@@ -238,13 +259,22 @@ export async function updateDirectBookingPageAction(formData: FormData) {
   }).first();
   if (!property) return;
 
-  const coverImageUrl = clean(formData.get("coverImageUrl")) || null;
-  if (coverImageUrl && !validUrl(coverImageUrl)) return;
+  // Bad photo links must not throw away the other storefront fields. Fix a
+  // link that only misses its scheme, and keep the old photo for junk input.
+  const coverInput = clean(formData.get("coverImageUrl"));
+  const coverImageUrl = coverInput
+    ? normalizeImageUrl(coverInput) ?? property.coverImageUrl
+    : null;
 
-  const bedroomsRaw = Number(clean(formData.get("bedrooms")));
-  const bathroomsRaw = Number(clean(formData.get("bathrooms")));
-  const maxGuestsRaw = Number(clean(formData.get("maxGuests")));
-  const depositRaw = Number(clean(formData.get("depositPercent")));
+  const numberOrNull = (name: string) => {
+    const raw = clean(formData.get(name));
+    return raw === "" ? null : Number(raw);
+  };
+
+  const bedroomsRaw = numberOrNull("bedrooms");
+  const bathroomsRaw = numberOrNull("bathrooms");
+  const maxGuestsRaw = numberOrNull("maxGuests");
+  const depositRaw = numberOrNull("depositPercent");
 
   const amenities = [
     ...new Set(
@@ -255,23 +285,27 @@ export async function updateDirectBookingPageAction(formData: FormData) {
     ),
   ];
 
-  const depositPercent = Number.isFinite(depositRaw)
-    ? Math.max(5, Math.min(100, Math.round(depositRaw)))
-    : property.depositPercent;
+  const depositPercent =
+    depositRaw !== null && Number.isFinite(depositRaw)
+      ? Math.max(5, Math.min(100, Math.round(depositRaw)))
+      : property.depositPercent;
 
   await db.orm.public.Property.where({ id: property.id }).update({
     bookingHeadline: clean(formData.get("bookingHeadline")) || null,
     bookingDescription: clean(formData.get("bookingDescription")) || null,
     coverImageUrl,
-    bedrooms: Number.isFinite(bedroomsRaw)
-      ? Math.max(0, Math.min(20, Math.round(bedroomsRaw)))
-      : property.bedrooms,
-    bathrooms: Number.isFinite(bathroomsRaw)
-      ? Math.max(1, Math.min(20, Math.round(bathroomsRaw)))
-      : property.bathrooms,
-    maxGuests: Number.isFinite(maxGuestsRaw)
-      ? Math.max(1, Math.min(30, Math.round(maxGuestsRaw)))
-      : property.maxGuests,
+    bedrooms:
+      bedroomsRaw !== null && Number.isFinite(bedroomsRaw)
+        ? Math.max(0, Math.min(20, Math.round(bedroomsRaw)))
+        : property.bedrooms,
+    bathrooms:
+      bathroomsRaw !== null && Number.isFinite(bathroomsRaw)
+        ? Math.max(1, Math.min(20, Math.round(bathroomsRaw)))
+        : property.bathrooms,
+    maxGuests:
+      maxGuestsRaw !== null && Number.isFinite(maxGuestsRaw)
+        ? Math.max(1, Math.min(30, Math.round(maxGuestsRaw)))
+        : property.maxGuests,
     depositPercent,
     amenities,
   });
@@ -288,4 +322,6 @@ export async function updateDirectBookingPageAction(formData: FormData) {
   revalidatePath(`/properties/${property.id}`);
   revalidatePath(`/book/${property.slug}`);
   revalidatePath(`/w/${property.slug}/book`);
+
+  redirect(`/properties/${property.id}?saved=storefront#storefront`);
 }

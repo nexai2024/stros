@@ -8,6 +8,8 @@ import {
   moveRoadmapItemAction,
   upvoteRoadmapItemAction,
 } from "@/app/(dashboard)/roadmap/actions";
+import { SubmitButton } from "./submit-button";
+import { useToast } from "./toast-provider";
 
 const COLUMNS: {
   id: RoadmapStatus;
@@ -105,10 +107,14 @@ export function RoadmapKanban({
   const [dragOverCol, setDragOverCol] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
   const [refreshing, setRefreshing] = useState<boolean>(false);
+  const { pushToast, updateToast } = useToast();
   const [, startTransition] = useTransition();
 
-  const refreshLive = useCallback(async () => {
+  const refreshLive = useCallback(async (notify = false) => {
     setRefreshing(true);
+    const toastId = notify
+      ? pushToast({ kind: "loading", message: "Refreshing live data…" })
+      : null;
     try {
       const res = await fetch("/api/roadmap", { cache: "no-store" });
       if (res.ok) {
@@ -120,11 +126,20 @@ export function RoadmapKanban({
         setItems(data.items);
         setMetrics(data.metrics);
         setUpdatedAt(data.updatedAt);
+        if (toastId && notify) {
+          updateToast(toastId, { kind: "success", message: "Live data refreshed." });
+        }
+      } else if (toastId) {
+        updateToast(toastId, { kind: "error", message: "Could not refresh data." });
+      }
+    } catch {
+      if (toastId) {
+        updateToast(toastId, { kind: "error", message: "Could not refresh data." });
       }
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [pushToast, updateToast]);
 
   // Poll live telemetry every 30 seconds so the board stays in sync with DB activity.
   useEffect(() => {
@@ -152,9 +167,15 @@ export function RoadmapKanban({
     setItems((prev) =>
       prev.map((i) => (i.id === itemId ? { ...i, status: nextStatus } : i))
     );
+    const toastId = pushToast({ kind: "loading", message: "Saving card move…" });
     startTransition(async () => {
-      await moveRoadmapItemAction(itemId, nextStatus);
-      await refreshLive();
+      try {
+        await moveRoadmapItemAction(itemId, nextStatus);
+        updateToast(toastId, { kind: "success", message: "Roadmap card saved." });
+        await refreshLive();
+      } catch {
+        updateToast(toastId, { kind: "error", message: "Could not save card move." });
+      }
     });
   }
 
@@ -162,23 +183,41 @@ export function RoadmapKanban({
     setItems((prev) =>
       prev.map((i) => (i.id === itemId ? { ...i, votes: i.votes + 1 } : i))
     );
+    const toastId = pushToast({ kind: "loading", message: "Saving vote…" });
     startTransition(async () => {
-      await upvoteRoadmapItemAction(itemId);
+      try {
+        await upvoteRoadmapItemAction(itemId);
+        updateToast(toastId, { kind: "success", message: "Vote saved." });
+      } catch {
+        updateToast(toastId, { kind: "error", message: "Could not save vote." });
+      }
     });
   }
 
   function handleDelete(itemId: string) {
     setItems((prev) => prev.filter((i) => i.id !== itemId));
+    const toastId = pushToast({ kind: "loading", message: "Deleting card…" });
     startTransition(async () => {
-      await deleteRoadmapItemAction(itemId);
+      try {
+        await deleteRoadmapItemAction(itemId);
+        updateToast(toastId, { kind: "success", message: "Roadmap card deleted." });
+      } catch {
+        updateToast(toastId, { kind: "error", message: "Could not delete card." });
+      }
     });
   }
 
   async function handleCreate(formData: FormData) {
-    setShowAddForm(false);
+    const toastId = pushToast({ kind: "loading", message: "Creating card…" });
     startTransition(async () => {
-      await createRoadmapItemAction(formData);
-      await refreshLive();
+      try {
+        await createRoadmapItemAction(formData);
+        setShowAddForm(false);
+        updateToast(toastId, { kind: "success", message: "Roadmap item created." });
+        await refreshLive();
+      } catch {
+        updateToast(toastId, { kind: "error", message: "Could not create roadmap item." });
+      }
     });
   }
 
@@ -210,7 +249,7 @@ export function RoadmapKanban({
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => void refreshLive()}
+            onClick={() => void refreshLive(true)}
             disabled={refreshing}
             className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
@@ -332,12 +371,13 @@ export function RoadmapKanban({
             >
               Cancel
             </button>
-            <button
-              type="submit"
+            <SubmitButton
+              pendingText="Creating…"
+              notify={false}
               className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
             >
               Create card
-            </button>
+            </SubmitButton>
           </div>
         </form>
       )}
